@@ -275,6 +275,16 @@ export function semidesarrollada(mol, chain, opts = {}) {
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
+ * ¿Los dos enlaces del átomo van en línea recta? Carbono (u otro átomo) con dos vecinos y un
+ * triple enlace, o con dos dobles seguidos (C=C=C): geometría lineal, 180°.
+ * @param {Molecule} mol @param {number} id
+ */
+export function isLinear(mol, id) {
+  const n = mol.neighbors(id);
+  return n.length === 2 && (n.some((x) => x.order === 3) || n.every((x) => x.order === 2));
+}
+
+/**
  * Posiciones 2D de todos los átomos.
  * @param {Molecule} mol
  * @param {number[]} chain
@@ -324,9 +334,17 @@ function layoutWith(mol, chain, L, hidden, flips) {
   let branches = 0;
   const dx = L * Math.cos(Math.PI / 6);
   const dy = L * Math.sin(Math.PI / 6);
-  const yOf = (/** @type {number} */ i) => (((i % 2) + 2) % 2 === 0 ? 0 : dy);
   const n = chain.length;
-  chain.forEach((id, i) => pos.set(id, { x: i * dx, y: yOf(i) }));
+  // turn[i]: sentido del enlace que sale de chain[i] hacia la derecha (1 baja, -1 sube).
+  // El zigzag lo alterna en cada carbono, salvo en los lineales, que siguen derecho.
+  /** @type {number[]} */
+  const turn = [];
+  chain.forEach((id, i) => turn.push(i === 0 ? 1 : isLinear(mol, id) ? turn[i - 1] : -turn[i - 1]));
+  let y = 0;
+  chain.forEach((id, i) => {
+    pos.set(id, { x: i * dx, y });
+    y += turn[i] * dy;
+  });
 
   /**
    * Coloca una rama que sale de `parent` con ángulo `a` (radianes, SVG: y hacia abajo).
@@ -340,7 +358,7 @@ function layoutWith(mol, chain, L, hidden, flips) {
     const t = Math.PI / 3;
     /** @type {number[]} */
     let angles = [];
-    if (kids.length === 1) angles = [a + flip * t];
+    if (kids.length === 1) angles = [isLinear(mol, id) ? a : a + flip * t];
     else if (kids.length === 2) angles = [a - t, a + t];
     else if (kids.length === 3) angles = [a - t, a, a + t];
     kids.forEach((k, j) => place(k, id, p, angles[j], -flip));
@@ -351,15 +369,19 @@ function layoutWith(mol, chain, L, hidden, flips) {
     const next = chain[i + 1];
     const subs = mol.neighbors(id).map((x) => x.id).filter((x) => x !== prev && x !== next && !hidden.has(x));
     const here = /** @type {Pt} */ (pos.get(id));
-    const outSign = i % 2 === 0 ? -1 : 1; // vértice superior: hacia arriba; inferior: hacia abajo
+    const outSign = -turn[i]; // vértice superior: hacia arriba; inferior: hacia abajo
     /** @type {number[]} */
     let angles = [];
-    if (n === 1) {
+    const only = prev ?? next;
+    if (n > 1 && subs.length === 1 && isLinear(mol, id) && only !== undefined && (i === 0 || i === n - 1)) {
+      // extremo de la cadena con triple enlace hacia dentro: el sustituyente sigue la recta
+      const from = /** @type {Pt} */ (pos.get(only));
+      angles = [Math.atan2(here.y - from.y, here.x - from.x)];
+    } else if (n === 1) {
       angles = [0, Math.PI, -Math.PI / 2, Math.PI / 2];
     } else if (i === 0 || i === n - 1) {
-      const toVirtual = i === 0
-        ? Math.atan2(yOf(-1) - here.y, -dx)
-        : Math.atan2(yOf(n) - here.y, dx);
+      // hacia donde seguiría el zigzag si la cadena continuara por ese extremo
+      const toVirtual = i === 0 ? Math.atan2(dy, -dx) : Math.atan2(turn[i] * dy, dx);
       const outward = outSign * (Math.PI / 2);
       angles = [toVirtual, outward, -outward];
     } else {
@@ -374,6 +396,18 @@ function layoutWith(mol, chain, L, hidden, flips) {
     });
   });
   return { pos, branched: branches };
+}
+
+/**
+ * Lado en el que va el número del carbono `i` de la cadena: hacia donde están sus vecinos de
+ * cadena (dentro del ángulo del zigzag). 1 = abajo, -1 = arriba; en tramo plano, abajo.
+ * @param {Map<number, Pt>} pos @param {number[]} chain @param {number} i
+ */
+export function locantSide(pos, chain, i) {
+  const y = /** @type {Pt} */ (pos.get(chain[i])).y;
+  const near = [chain[i - 1], chain[i + 1]].filter((id) => id !== undefined);
+  const mean = near.reduce((s, id) => s + /** @type {Pt} */ (pos.get(id)).y, 0) / (near.length || 1);
+  return mean - y < -1e-6 ? -1 : 1;
 }
 
 /**
@@ -538,7 +572,7 @@ export function renderSvg(mol, chain, opts = {}) {
   if (opts.locants) {
     display.forEach((id, i) => {
       const p = /** @type {Pt} */ (pos.get(id));
-      const inward = i % 2 === 0 ? 1 : -1;
+      const inward = locantSide(pos, display, i);
       const c = collapsed.get(id);
       const text = c ? `${c.from}–${c.to}` : String(trueIdx[i]);
       locs.push(`<text class="locant" x="${f(p.x)}" y="${f(p.y + inward * (h / 2 + 12))}">${text}</text>`);
