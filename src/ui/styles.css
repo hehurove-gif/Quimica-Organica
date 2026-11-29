@@ -57,6 +57,12 @@ footer a { color: inherit; font-weight: 600; }
 footer { color: var(--muted); font-size: .85rem; padding-bottom: 28px; }
 /* resaltado cruzado en el SVG */
 svg .atom .hit { fill: transparent; }
+svg .vertex.hl .hit { fill: var(--accent); fill-opacity: .35; }
+.formula-tipo { border: 0; padding: 0; margin: 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: .9rem; }
+.formula-tipo label { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; cursor: pointer; }
+.formula-tipo label:has(input:disabled) { opacity: .45; cursor: default; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
 svg .atom { cursor: default; }
 svg .atom.hl .hit { fill: var(--accent-soft); }
 svg .atom.hl text { fill: var(--accent); font-weight: 700; }

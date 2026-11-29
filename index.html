@@ -48,11 +48,17 @@
     <div id="resultado" hidden>
       <section class="dibujo" aria-label="Estructura">
         <div class="barra">
-          <h2>Estructura semidesarrollada</h2>
+          <h2 id="titulo-dibujo">Estructura semidesarrollada</h2>
+          <fieldset class="formula-tipo">
+            <legend class="solo-lector">Tipo de fórmula</legend>
+            <label><input type="radio" name="formula-tipo" value="semi" checked> Semidesarrollada</label>
+            <label><input type="radio" name="formula-tipo" value="esqueletica"> Esquelética (taquigráfica)</label>
+          </fieldset>
           <label class="chk"><input id="loc" type="checkbox" checked> Mostrar numeración</label>
-          <label class="chk" title="Escribe las tiras largas de CH₂ como (CH₂)ₙ"><input id="comp" type="checkbox"> Comprimir CH₂ → (CH₂)ₙ</label>
+          <label id="comp-caja" class="chk" title="Escribe las tiras largas de CH₂ como (CH₂)ₙ"><input id="comp" type="checkbox"> Comprimir CH₂ → (CH₂)ₙ</label>
           <button type="button" id="a-constructor" class="btn" hidden>Abrir en el constructor</button>
         </div>
+        <p id="formula-nota" class="ayuda" hidden></p>
         <div id="svg" class="svg"></div>
         <p id="semi" class="semi"></p>
       </section>

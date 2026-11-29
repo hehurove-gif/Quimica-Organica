@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { analyze } from '../src/core/analyze.js';
 import { fromSmiles } from '../src/core/smiles.js';
 import { nameMolecule } from '../src/core/namer.js';
-import { renderSkeletal } from '../src/core/skeletal.js';
+import { renderSkeletal, supportsSkeletal } from '../src/core/skeletal.js';
 
 /** @param {string} nombre */
 function dibuja(nombre, opts = {}) {
@@ -64,5 +64,16 @@ test('tabla de oro: un grupo por átomo, líneas según el orden de enlace, sin 
     assert.ok(!/NaN|Infinity|undefined/.test(svg), e.nombre);
     const letras = mol.atoms.length === 1 ? 1 : mol.atoms.filter((a) => a.el !== 'C').length;
     assert.equal(textos(svg).length, letras, e.nombre);
+  }
+});
+
+test('la vista esquelética se niega donde perdería información', () => {
+  for (const [nombre, esperado] of /** @type {[string, boolean][]} */ ([
+    ['2-propanol', true], ['etanoato de metilo', true], ['acetato de sodio', false], ['tolueno', false],
+    ['polietileno', false], ['poliestireno', false], ['politetrafluoroeteno', false],
+  ])) {
+    const r = analyze(nombre);
+    assert.equal(r.status, 'valido', nombre);
+    assert.equal(supportsSkeletal(r), esperado, nombre);
   }
 });

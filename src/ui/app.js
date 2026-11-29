@@ -1,6 +1,7 @@
 // @ts-check
 import { analyze } from '../core/analyze.js';
 import { renderSvg, semidesarrollada } from '../core/render.js';
+import { renderSkeletal, supportsSkeletal } from '../core/skeletal.js';
 import { moleculeToDraft, moleculeToRing } from '../core/construct.js';
 import { showView } from './vistas.js';
 import { loadDraft } from './constructor.js';
@@ -10,6 +11,9 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.get
 const input = /** @type {HTMLInputElement} */ ($('nombre'));
 const locChk = /** @type {HTMLInputElement} */ ($('loc'));
 const compChk = /** @type {HTMLInputElement} */ ($('comp'));
+const tipos = /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="formula-tipo"]'));
+/** Lo que eligió el alumno; se conserva aunque el compuesto actual no admita esa vista. */
+let preferida = 'semi';
 
 /** @type {import('../core/analyze.js').Analysis | null} */
 let current = null;
@@ -86,9 +90,19 @@ function renderLeido(/** @type {string} */ text, /** @type {import('../core/anal
 function renderDrawing() {
   const a = current;
   if (!a || !a.molecule) return;
-  $('svg').innerHTML = a.aromatic
-    ? a.aromatic.svg({ locants: locChk.checked })
-    : renderSvg(a.molecule, a.chain, { locants: locChk.checked, compress: compChk.checked });
+  const admite = supportsSkeletal(a);
+  const esqueletica = admite && preferida === 'esqueletica';
+  tipos.forEach((r) => {
+    if (r.value === 'esqueletica') r.disabled = !admite;
+    r.checked = r.value === (esqueletica ? 'esqueletica' : 'semi');
+  });
+  $('formula-nota').hidden = admite;
+  $('formula-nota').textContent = admite ? '' : 'La vista esquelética todavía no está disponible para anillos, sales ni polímeros.';
+  $('titulo-dibujo').textContent = esqueletica ? 'Fórmula esquelética' : 'Estructura semidesarrollada';
+  $('comp-caja').hidden = esqueletica; // la esquelética no escribe CH₂ que comprimir
+  if (esqueletica) $('svg').innerHTML = renderSkeletal(a.molecule, a.chain, { locants: locChk.checked });
+  else if (a.aromatic) $('svg').innerHTML = a.aromatic.svg({ locants: locChk.checked });
+  else $('svg').innerHTML = renderSvg(a.molecule, a.chain, { locants: locChk.checked, compress: compChk.checked });
   $('svg').querySelectorAll('[data-atom]').forEach((g) => {
     const id = Number(g.getAttribute('data-atom'));
     g.addEventListener('mouseenter', () => {
@@ -171,6 +185,11 @@ function update() {
 
 input.addEventListener('input', update);
 locChk.addEventListener('change', renderDrawing);
+tipos.forEach((r) => r.addEventListener('change', () => {
+  preferida = r.value;
+  clearHl();
+  renderDrawing();
+}));
 compChk.addEventListener('change', () => {
   renderDrawing();
   renderSemi();

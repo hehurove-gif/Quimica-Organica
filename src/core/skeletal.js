@@ -25,6 +25,17 @@ export function isLabeled(mol, id) {
 }
 
 /**
+ * ¿Esta vista puede mostrar el resultado del análisis sin perder información? Solo cadenas sin
+ * cargas: en anillos todavía no hay dibujo, en una sal se perderían la carga y el catión, y en
+ * un polímero se vería solo el monómero.
+ * @param {Pick<import('./analyze.js').Analysis, 'molecule' | 'aromatic' | 'notes'>} a
+ */
+export function supportsSkeletal(a) {
+  if (!a.molecule || a.aromatic || a.notes.some((n) => n.type === 'polimero')) return false;
+  return a.molecule.isTree() && a.molecule.atoms.every((at) => !at.q);
+}
+
+/**
  * SVG esquelético de una molécula con posiciones dadas.
  * Usa los mismos `data-atom` / `data-bond` que el dibujo semidesarrollado.
  * @param {Molecule} mol
