@@ -272,7 +272,7 @@ export function semidesarrollada(mol, chain, opts = {}) {
  */
 
 /** @param {string} s */
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * ¿Los dos enlaces del átomo van en línea recta? Carbono (u otro átomo) con dos vecinos y un
@@ -417,7 +417,7 @@ export function locantSide(pos, chain, i) {
  * @param {Map<number, Pt>} pos
  * @returns {{ t: string, sub: boolean }[]}
  */
-function atomLabel(mol, id, pos) {
+export function atomLabel(mol, id, pos) {
   const el = mol.element(id);
   const h = mol.implicitH(id);
   if (el !== 'C' && h === 0) return [{ t: el, sub: false }];
