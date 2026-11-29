@@ -2,6 +2,12 @@
 
 Fecha: 2026-11-21 (v0.2: 2026-11-18) · Comandos: `npm test`, `npm run typecheck`, `python3 tools/check_golden.py`.
 
+## Vista esquelética (2026-11-29, rama `esqueletico`)
+
+`npm test`: 507/507 · `npm run typecheck`: limpio · humo en Chrome (`smoke-esqueletica.mjs`, `smoke-ui.mjs`, `smoke-reacciones.mjs`): sin errores de consola; a 360 px la página no se desborda en horizontal. Capturas de una muestra revisadas por el asistente. Falta probar en un teléfono real.
+
+Las secciones siguientes son de la v0.3.
+
 ## Resumen
 
 | Comprobación | Resultado |

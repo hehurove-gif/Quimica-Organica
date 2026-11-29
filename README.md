@@ -18,6 +18,7 @@ También se puede abrir con un nombre precargado: `http://localhost:8080/?q=brom
 - Estados claros: **válido / incompleto / no válido / fuera de alcance**. Nunca inventa una estructura.
 - Avisa de errores típicos: orden alfabético, numeración por el extremo equivocado, cadena no más larga, localizador faltante o fuera de rango, valencias imposibles.
 - Dibuja la estructura semidesarrollada y resalta qué parte del nombre corresponde a qué átomos.
+- Alterna entre fórmula **semidesarrollada** y **esquelética** (taquigráfica o de líneas) en cadenas sin carga; en anillos, sales y polímeros la esquelética todavía no está disponible.
 - Muestra el nombre canónico, la forma radicofuncional y la fórmula molecular.
 
 ## Constructor y «verifica mi respuesta» (v0.3)
