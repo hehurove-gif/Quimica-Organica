@@ -1,0 +1,307 @@
+// @ts-check
+/**
+ * Pestaña «Dibujar»: pinta el estado de `core/sketch.js` y traduce toques, clics y teclado a sus
+ * operaciones. Aquí no hay química: lo que se puede hacer lo decide el núcleo.
+ */
+import * as S from '../core/sketch.js';
+import { skeletalSvgAt } from '../core/skeletal.js';
+import { showView } from './vistas.js';
+
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const NS = 'http://www.w3.org/2000/svg';
+
+let historia = S.createHistory();
+/** Primer átomo elegido con la herramienta «Unir». @type {number | null} */
+let unirDesde = null;
+/** Caja visible: solo crece mientras se dibuja, para que el dibujo no salte con cada toque. */
+let caja = /** @type {{ x: number, y: number, w: number, h: number } | null} */ (null);
+/** Elemento que debe recuperar el foco tras repintar (uso con teclado). @type {string | null} */
+let foco = null;
+let temporizador = 0;
+
+/** @type {((ev: import('../core/sketch.js').Evaluation, s: import('../core/sketch.js').Sketch) => void)[]} */
+const alCambiar = [];
+/** Avisa a quien quiera enterarse de cada nueva evaluación del dibujo. @param {(typeof alCambiar)[number]} fn */
+export function onEvaluacion(fn) {
+  alCambiar.push(fn);
+}
+
+/** @returns {import('../core/sketch.js').Sketch} */
+export function dibujoActual() {
+  return historia.present;
+}
+
+const elegido = (/** @type {string} */ nombre) => /** @type {HTMLInputElement} */ (document.querySelector(`input[name="${nombre}"]:checked`)).value;
+
+/** @param {string} texto */
+function aviso(texto) {
+  $('l-aviso').textContent = texto;
+}
+
+/** @param {import('../core/sketch.js').Result} r @returns {boolean} */
+function aplicar(r) {
+  if (!r.ok) {
+    aviso(r.reason);
+    return false;
+  }
+  historia = S.commit(historia, r.state);
+  aviso('');
+  pintar();
+  return true;
+}
+
+/** Sustituye el dibujo (desde un nombre, por ejemplo). Se puede deshacer. @param {import('../core/sketch.js').Sketch} state */
+export function cargarEnLienzo(state) {
+  unirDesde = null;
+  caja = null;
+  historia = S.commit(historia, state);
+  aviso('');
+  pintar();
+}
+
+function calcularCaja() {
+  const angosto = $('l-svg').clientWidth < 500;
+  const base = { w: angosto ? 340 : 520, h: 300 };
+  const pts = [...historia.present.pos.values()];
+  if (!pts.length) {
+    caja = { x: -base.w / 2, y: -base.h / 2, ...base };
+    return caja;
+  }
+  const m = 48;
+  const x0 = Math.min(...pts.map((p) => p.x)) - m;
+  const x1 = Math.max(...pts.map((p) => p.x)) + m;
+  const y0 = Math.min(...pts.map((p) => p.y)) - m;
+  const y1 = Math.max(...pts.map((p) => p.y)) + m;
+  if (!caja) {
+    const w = Math.max(base.w, x1 - x0);
+    const h = Math.max(base.h, y1 - y0);
+    caja = { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
+  } else if (x0 < caja.x || y0 < caja.y || x1 > caja.x + caja.w || y1 > caja.y + caja.h) {
+    const nx = Math.min(caja.x, x0);
+    const ny = Math.min(caja.y, y0);
+    caja = { x: nx, y: ny, w: Math.max(caja.x + caja.w, x1) - nx, h: Math.max(caja.y + caja.h, y1) - ny };
+  }
+  return caja;
+}
+
+/** @param {string} tag @param {Record<string, string | number>} attrs */
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+/**
+ * Zona de toque invisible y grande, accesible con teclado.
+ * @param {SVGElement} forma @param {string} clave @param {string} etiqueta @param {() => void} accion
+ */
+function tocable(forma, clave, etiqueta, accion) {
+  forma.setAttribute('tabindex', '0');
+  forma.setAttribute('role', 'button');
+  forma.setAttribute('aria-label', etiqueta);
+  forma.setAttribute('data-toque', clave);
+  const usar = () => {
+    foco = clave;
+    accion();
+  };
+  forma.addEventListener('click', (e) => {
+    e.stopPropagation();
+    usar();
+  });
+  forma.addEventListener('keydown', (e) => {
+    const k = /** @type {KeyboardEvent} */ (e).key;
+    if (k === 'Enter' || k === ' ') {
+      e.preventDefault();
+      usar();
+    }
+  });
+}
+
+/** @param {number} id */
+function tocarAtomo(id) {
+  const s = historia.present;
+  const herramienta = elegido('l-herramienta');
+  const el = elegido('l-elemento');
+  if (herramienta === 'dibujar') aplicar(S.addBonded(s, id, el));
+  else if (herramienta === 'cambiar') aplicar(S.setElement(s, id, el));
+  else if (herramienta === 'borrar') {
+    caja = null;
+    aplicar(S.removeAtom(s, id));
+  } else if (unirDesde === null) {
+    unirDesde = id;
+    aviso('Ahora toca el otro átomo que quieres unir.');
+    pintar();
+  } else {
+    const a = unirDesde;
+    unirDesde = null;
+    if (!aplicar(S.connect(s, a, id))) pintar();
+  }
+}
+
+/** @param {number} a @param {number} b */
+function tocarEnlace(a, b) {
+  const s = historia.present;
+  const herramienta = elegido('l-herramienta');
+  if (herramienta === 'borrar') aplicar(S.removeBond(s, a, b));
+  else if (herramienta === 'dibujar') aplicar(S.cycleBond(s, a, b));
+  else aviso('Para cambiar el tipo de enlace usa la herramienta «Dibujar».');
+}
+
+function botones() {
+  /** @type {HTMLButtonElement} */ ($('l-deshacer')).disabled = !historia.past.length;
+  /** @type {HTMLButtonElement} */ ($('l-rehacer')).disabled = !historia.future.length;
+  /** @type {HTMLButtonElement} */ ($('l-ordenar')).disabled = historia.present.mol.atoms.length < 2;
+  /** @type {HTMLButtonElement} */ ($('l-limpiar')).disabled = !historia.present.mol.atoms.length;
+}
+
+function pintar() {
+  const s = historia.present;
+  const box = $('l-svg');
+  const c = calcularCaja();
+  if (s.mol.atoms.length) box.innerHTML = skeletalSvgAt(s.mol, s.pos, { bond: S.BOND });
+  else box.replaceChildren(svgEl('svg', { class: 'mol' }));
+  const svg = /** @type {SVGSVGElement} */ (box.querySelector('svg'));
+  svg.setAttribute('viewBox', `${c.x} ${c.y} ${c.w} ${c.h}`);
+  svg.setAttribute('width', String(c.w));
+  svg.setAttribute('height', String(c.h));
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', s.mol.atoms.length ? `Dibujo de ${s.mol.formula()}` : 'Lienzo vacío');
+
+  if (!s.mol.atoms.length) {
+    const t = svgEl('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'l-vacio' });
+    t.textContent = 'Toca aquí para poner el primer átomo';
+    const fondo = /** @type {SVGElement} */ (svgEl('rect', { x: c.x, y: c.y, width: c.w, height: c.h, class: 'l-toque' }));
+    tocable(fondo, 'fondo', 'Poner el primer átomo', () => {
+      // a la izquierda: la cadena crece hacia la derecha
+      aplicar(S.addLoose(historia.present, elegido('l-elemento'), { x: c.x + c.w * 0.22, y: 0 }));
+    });
+    svg.append(t, fondo);
+  } else {
+    const capa = svgEl('g', { class: 'l-capa' });
+    for (const b of s.mol.bonds) {
+      const p = /** @type {{ x: number, y: number }} */ (s.pos.get(b.a));
+      const q = /** @type {{ x: number, y: number }} */ (s.pos.get(b.b));
+      const linea = /** @type {SVGElement} */ (svgEl('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, class: 'l-toque l-enlace' }));
+      const tipo = ['', 'sencillo', 'doble', 'triple'][b.order];
+      tocable(linea, `e${b.a}-${b.b}`, `Enlace ${tipo} entre ${s.mol.element(b.a)} ${b.a + 1} y ${s.mol.element(b.b)} ${b.b + 1}`, () => tocarEnlace(b.a, b.b));
+      capa.append(linea);
+    }
+    for (const a of s.mol.atoms) {
+      const p = /** @type {{ x: number, y: number }} */ (s.pos.get(a.id));
+      const punto = /** @type {SVGElement} */ (svgEl('circle', { cx: p.x, cy: p.y, r: 21, class: `l-toque l-atomo${unirDesde === a.id ? ' elegido' : ''}` }));
+      const h = s.mol.implicitH(a.id);
+      tocable(punto, `a${a.id}`, `${a.el} ${a.id + 1}, ${s.mol.bondSum(a.id)} enlaces, ${h} hidrógenos`, () => tocarAtomo(a.id));
+      capa.append(punto);
+    }
+    svg.append(capa);
+  }
+  if (foco && box.contains(document.activeElement) === false && document.body === document.activeElement) {
+    /** @type {SVGElement | null} */ (box.querySelector(`[data-toque="${foco}"]`))?.focus({ preventScroll: true });
+  }
+  foco = null;
+  botones();
+  window.clearTimeout(temporizador);
+  temporizador = window.setTimeout(informar, 120);
+}
+
+const TITULOS = {
+  vacio: ['', ''],
+  incompleta: ['… Incompleta', 'incompleto'],
+  sin_nombre: ['⚠ Estructura sin nombre por ahora', 'fuera_de_alcance'],
+  valida: ['✓ Estructura válida', 'valido'],
+};
+
+function informar() {
+  const s = historia.present;
+  const ev = S.evaluate(s);
+  const [titulo, clase] = TITULOS[ev.estado];
+  const estado = $('l-estado');
+  estado.className = `estado ${clase}`;
+  estado.textContent = titulo;
+  if (ev.mensaje) {
+    const small = document.createElement('small');
+    small.textContent = ev.mensaje;
+    estado.append(small);
+  }
+  $('l-semi').textContent = ev.semidesarrollada ?? '';
+  const dl = $('l-nombres');
+  dl.replaceChildren();
+  /** @param {string} k @param {string | null} v */
+  const fila = (k, v) => {
+    if (!v) return;
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    dl.append(dt, dd);
+  };
+  fila('Nombre sistemático (escolar)', ev.nombre);
+  if (ev.iupac2013 !== ev.nombre) fila('Nombre IUPAC 2013', ev.iupac2013);
+  fila('Forma radicofuncional', ev.radicofuncional);
+  fila('Fórmula molecular', ev.formula);
+  $('l-resultado').hidden = ev.estado === 'vacio';
+  $('l-a-nombre').hidden = ev.estado !== 'valida';
+  $('l-sugerir-ordenar').hidden = !(s.mol.isTree() && S.hasBentLinear(s));
+  for (const fn of alCambiar) fn(ev, s);
+}
+
+function deshacer() {
+  unirDesde = null;
+  caja = null;
+  historia = S.undo(historia);
+  aviso('');
+  pintar();
+}
+
+function rehacer() {
+  unirDesde = null;
+  caja = null;
+  historia = S.redo(historia);
+  aviso('');
+  pintar();
+}
+
+$('l-deshacer').addEventListener('click', deshacer);
+$('l-rehacer').addEventListener('click', rehacer);
+$('l-ordenar').addEventListener('click', () => {
+  const r = S.tidy(historia.present);
+  if (r.ok) caja = null;
+  aplicar(r);
+});
+$('l-limpiar').addEventListener('click', () => {
+  cargarEnLienzo(S.emptySketch());
+  aviso('Lienzo vacío. Puedes recuperarlo con «Deshacer».');
+});
+document.querySelectorAll('input[name="l-herramienta"]').forEach((r) =>
+  r.addEventListener('change', () => {
+    unirDesde = null;
+    aviso('');
+    pintar();
+  }),
+);
+document.addEventListener('keydown', (e) => {
+  if ($('vista-lienzo').hidden || !(e.ctrlKey || e.metaKey)) return;
+  if (/** @type {HTMLElement} */ (e.target).matches('input[type=text], textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    deshacer();
+  } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+    e.preventDefault();
+    rehacer();
+  }
+});
+$('l-a-nombre').addEventListener('click', () => {
+  const ev = S.evaluate(historia.present);
+  if (!ev.nombre) return;
+  document.dispatchEvent(new CustomEvent('abrir-nombre', { detail: ev.nombre }));
+  showView('nombre');
+  window.scrollTo(0, 0);
+});
+// al mostrar la pestaña ya se conoce el ancho real
+$('tab-lienzo').addEventListener('click', () => {
+  caja = null;
+  pintar();
+});
+
+pintar();

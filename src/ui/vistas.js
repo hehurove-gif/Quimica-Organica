@@ -1,8 +1,8 @@
 // @ts-check
-/** Pestañas: «Nombre → estructura» y «Construir y verificar». */
-const VISTAS = /** @type {const} */ (['nombre', 'constructor', 'reacciones']);
+/** Pestañas de la aplicación. */
+const VISTAS = /** @type {const} */ (['nombre', 'lienzo', 'constructor', 'reacciones']);
 
-/** @param {'nombre' | 'constructor' | 'reacciones'} cual */
+/** @param {(typeof VISTAS)[number]} cual */
 export function showView(cual) {
   for (const v of VISTAS) {
     const sel = v === cual;

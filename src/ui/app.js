@@ -7,6 +7,7 @@ import { moleculeToDraft, moleculeToRing } from '../core/construct.js';
 import { showView } from './vistas.js';
 import { loadDraft } from './constructor.js';
 import './reacciones.js';
+import './lienzo.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const input = /** @type {HTMLInputElement} */ ($('nombre'));
