@@ -57,6 +57,7 @@
           </fieldset>
           <label class="chk"><input id="loc" type="checkbox" checked> Mostrar numeración</label>
           <label id="comp-caja" class="chk" title="Escribe las tiras largas de CH₂ como (CH₂)ₙ"><input id="comp" type="checkbox"> Comprimir CH₂ → (CH₂)ₙ</label>
+          <button type="button" id="a-lienzo" class="btn" hidden>Abrir en el lienzo</button>
           <button type="button" id="a-constructor" class="btn" hidden>Abrir en el constructor</button>
         </div>
         <p id="formula-nota" class="ayuda" hidden></p>
@@ -86,6 +87,32 @@
       <h2 id="l-titulo">Dibuja una molécula</h2>
       <p class="ayuda">Dibujas en fórmula esquelética: cada punta o esquina sin letra es un carbono y los hidrógenos se completan solos. Con <b>Dibujar</b>, toca un átomo para añadirle otro del elemento elegido y toca un enlace para cambiarlo (sencillo → doble → triple).</p>
       <fieldset class="opciones">
+        <legend>Modo</legend>
+        <div>
+          <label><input type="radio" name="l-modo" value="libre" checked> <span>Libre</span></label>
+          <label><input type="radio" name="l-modo" value="dibujar"> <span>Práctica: dibuja un nombre</span></label>
+          <label><input type="radio" name="l-modo" value="nombrar"> <span>Práctica: nombra un dibujo</span></label>
+        </div>
+      </fieldset>
+      <div id="l-reto-dibujar" class="reto" hidden>
+        <label for="l-objetivo">Nombre que vas a dibujar</label>
+        <input id="l-objetivo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbelo o pide uno">
+        <div class="acciones">
+          <button type="button" id="l-pedir-nombre" class="btn">Dame un nombre</button>
+          <button type="button" id="l-comprobar-dibujo" class="btn">Comprobar mi dibujo</button>
+          <button type="button" id="l-revelar-dibujo" class="btn">Mostrar la respuesta</button>
+        </div>
+      </div>
+      <div id="l-reto-nombrar" class="reto" hidden>
+        <label for="l-respuesta">¿Cómo se llama lo que está en el lienzo?</label>
+        <input id="l-respuesta" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu nombre">
+        <div class="acciones">
+          <button type="button" id="l-pedir-dibujo" class="btn">Dame un dibujo</button>
+          <button type="button" id="l-comprobar-nombre" class="btn">Comprobar mi nombre</button>
+          <button type="button" id="l-revelar-nombre" class="btn">Mostrar la respuesta</button>
+        </div>
+      </div>
+      <fieldset class="opciones">
         <legend>Herramienta</legend>
         <div>
           <label><input type="radio" name="l-herramienta" value="dibujar" checked> <span>Dibujar</span></label>
@@ -114,6 +141,7 @@
       </div>
       <p id="l-aviso" class="l-aviso" role="alert"></p>
       <div id="l-svg" class="svg lienzo"></div>
+      <div id="l-veredicto" class="veredicto" role="status" aria-live="polite"></div>
       <p id="l-sugerir-ordenar" class="ayuda" hidden>Un triple enlace (o dos dobles seguidos) se dibuja en línea recta: pulsa «Ordenar».</p>
       <p class="ayuda">Todavía no se distingue cis/trans (E/Z) ni R/S: el ángulo en que se ve un doble enlace no cambia el nombre.</p>
     </section>

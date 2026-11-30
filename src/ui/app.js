@@ -7,7 +7,8 @@ import { moleculeToDraft, moleculeToRing } from '../core/construct.js';
 import { showView } from './vistas.js';
 import { loadDraft } from './constructor.js';
 import './reacciones.js';
-import './lienzo.js';
+import { abrirEnLienzo } from './lienzo.js';
+import { fromAnalysis } from '../core/sketch.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const input = /** @type {HTMLInputElement} */ ($('nombre'));
@@ -144,6 +145,7 @@ function update() {
     return;
   }
   $('resultado').hidden = false;
+  $('a-lienzo').hidden = !fromAnalysis(a).ok;
   const aCons = $('a-constructor');
   aCons.hidden = !(a.aromatic ? moleculeToRing(a.molecule) : moleculeToDraft(a.molecule, a.chain));
   renderDrawing();
@@ -205,6 +207,13 @@ document.querySelectorAll('[data-ej]').forEach((b) =>
     update();
   }),
 );
+$('a-lienzo').addEventListener('click', () => {
+  if (!current) return;
+  const r = fromAnalysis(current);
+  if (!r.ok) return;
+  abrirEnLienzo(r.state);
+  window.scrollTo(0, 0);
+});
 $('a-constructor').addEventListener('click', () => {
   if (!current || !current.molecule) return;
   const d = current.aromatic ? moleculeToRing(current.molecule) : moleculeToDraft(current.molecule, current.chain);

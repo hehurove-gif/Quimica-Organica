@@ -93,6 +93,50 @@ for (const movil of [false, true]) {
   await p.click('#l-a-nombre');
   console.log('     «ver explicación» abre:', await p.inputValue('#nombre'), await p.isVisible('#vista-nombre'));
   await p.click('#tab-lienzo');
+
+  // ida y vuelta: nombre → lienzo
+  await p.click('#tab-nombre');
+  await p.fill('#nombre', '3-metilbutanal');
+  await p.click('#a-lienzo');
+  await comprobar('3-metilbutanal');
+  await p.fill('#nombre', 'acetato de sodio').catch(() => {});
+  const oculto = async () => !(await p.isVisible('#l-resultado')) && !(await p.isVisible('#l-estado'));
+  const juicio = async () => (await p.textContent('#l-veredicto')).trim().slice(0, 110);
+  const exigir = (cond, que) => { if (!cond) fallos++; console.log(cond ? 'ok  ' : 'MAL ', que); };
+  // práctica: dibuja un nombre
+  await limpiar();
+  await p.check('input[name="l-modo"][value="dibujar"]', { force: true });
+  await p.fill('#l-objetivo', '2-propanol');
+  await tocar('fondo'); await tocar('a0'); await tocar('a1');
+  await elemento('O'); await tocar('a2');
+  await p.waitForTimeout(220);
+  exigir(await oculto(), 'práctica: no muestra nombre ni semidesarrollada');
+  await p.click('#l-comprobar-dibujo');
+  console.log('     ', await juicio());
+  exigir(await oculto(), 'tras fallar sigue oculto');
+  await p.click('#l-revelar-dibujo'); await p.waitForTimeout(220);
+  exigir(!(await oculto()), 'revelar muestra la respuesta');
+  await comprobar('2-propanol');
+  await p.click('#l-deshacer'); await p.waitForTimeout(220);
+  exigir(await oculto() && (await juicio()) === '', 'al cambiar el dibujo se vuelve a ocultar');
+  await p.click('#l-pedir-nombre'); await p.waitForTimeout(220);
+  console.log('      nombre pedido:', await p.inputValue('#l-objetivo'));
+  // práctica: nombra un dibujo
+  await p.check('input[name="l-modo"][value="nombrar"]', { force: true });
+  await p.click('#l-pedir-dibujo'); await p.waitForTimeout(220);
+  exigir(await oculto(), 'nombrar: oculto al pedir un dibujo');
+  await p.fill('#l-respuesta', 'metano');
+  await p.click('#l-comprobar-nombre'); await p.waitForTimeout(220);
+  console.log('     ', await juicio());
+  exigir(await oculto(), 'nombrar: sigue oculto tras fallar');
+  await p.click('#l-revelar-nombre'); await p.waitForTimeout(220);
+  const resp = (await p.locator('#l-nombres dd').first().textContent()) ?? '';
+  await p.fill('#l-respuesta', resp);
+  await p.press('#l-respuesta', 'Enter');
+  exigir((await juicio()).startsWith('✓'), `nombrar: acepta «${resp}»`);
+  await p.screenshot({ path: `/tmp/lienzo-practica-${movil ? 'movil' : 'pc'}.png`, fullPage: true });
+  await p.check('input[name="l-modo"][value="libre"]', { force: true });
+
   console.log('     diámetro del objetivo de átomo (px):', Math.round(diam),
     '| desborde horizontal:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     '| errores de consola:', errs.length ? errs : 'ninguno');

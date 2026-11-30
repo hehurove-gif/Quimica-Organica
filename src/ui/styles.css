@@ -152,3 +152,5 @@ input[type=range] { width: 100%; }
 .l-vacio { fill: var(--muted); font-size: 18px; }
 #l-semi:empty { display: none; }
 #l-a-nombre { margin-top: 10px; }
+.reto { margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--info-bg); }
+.reto input { margin-bottom: 8px; }
