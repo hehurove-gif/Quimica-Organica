@@ -272,13 +272,32 @@ export function describe(d) {
  * @returns {Verdict}
  */
 export function verify(d, text) {
+  if (text.trim() === '') return compareName(null, text);
+  const mine = describe(d);
+  if (mine.status === 'invalido' || !mine.molecule) {
+    return {
+      verdict: 'sin_estructura', message: `La estructura dibujada no es válida: ${mine.errors.join(' ')}`,
+      student: null, notes: [], expected: null,
+    };
+  }
+  const pista = 'ring' in d
+    ? 'Revisa en qué posiciones del anillo está cada sustituyente y la numeración.'
+    : 'Revisa la cadena principal, la numeración y los localizadores.';
+  return compareName({ molecule: mine.molecule, formula: mine.formula ?? '', canonicalName: mine.canonicalName }, text, pista);
+}
+
+/**
+ * Compara un nombre escrito con cualquier molécula (del constructor o del lienzo).
+ * @param {{ molecule: import('./molecule.js').Molecule, formula: string, canonicalName: string | null } | null} mine
+ * @param {string} text
+ * @param {string} [pista] consejo cuando el nombre resulta ser un isómero
+ * @returns {Verdict}
+ */
+export function compareName(mine, text, pista = 'Revisa la cadena principal, la numeración y los localizadores.') {
   /** @type {Verdict} */
   const base = { verdict: 'vacio', message: '', student: null, notes: [], expected: null };
   if (text.trim() === '') return { ...base, message: 'Escribe el nombre que crees que tiene la estructura.' };
-  const mine = describe(d);
-  if (mine.status === 'invalido' || !mine.molecule) {
-    return { ...base, verdict: 'sin_estructura', message: `La estructura dibujada no es válida: ${mine.errors.join(' ')}` };
-  }
+  if (!mine) return { ...base, verdict: 'sin_estructura', message: 'Primero arma una estructura.' };
   const a = analyze(text);
   if (a.status !== 'valido' || !a.molecule) {
     const why = a.errors.map((e) => e.message).join(' ');
@@ -286,7 +305,8 @@ export function verify(d, text) {
   }
   const student = { formula: a.formula, semidesarrollada: a.semidesarrollada };
   const notes = a.notes.filter((n) => n.severity === 'aviso').map((n) => n.message);
-  if (a.molecule.canonicalKey() === mine.molecule.canonicalKey()) {
+  const key = mine.molecule.canonicalKey();
+  if (key !== null && a.molecule.canonicalKey() === key) {
     // `correcto`: el nombre escrito ya es la forma canónica (o una equivalente aceptada sin reparos)
     return !a.correcto && notes.length
       ? { ...base, verdict: 'correcta_con_avisos', message: 'La estructura es la correcta, pero el nombre se puede escribir mejor.', student, notes, expected: mine.canonicalName }
@@ -297,7 +317,7 @@ export function verify(d, text) {
     ...base,
     verdict: same ? 'isomero' : 'distinta',
     message: same
-      ? `Tu nombre tiene la misma fórmula (${mine.formula}) pero describe otra molécula: es un isómero. ${'ring' in d ? 'Revisa en qué posiciones del anillo está cada sustituyente y la numeración.' : 'Revisa la cadena principal, la numeración y los localizadores.'}`
+      ? `Tu nombre tiene la misma fórmula (${mine.formula}) pero describe otra molécula: es un isómero. ${pista}`
       : `Tu nombre describe otra molécula: ${a.formula}, y la estructura dibujada es ${mine.formula}. Revisa qué grupos y cuántos carbonos tiene la estructura.`,
     student, notes, expected: mine.canonicalName,
   };
