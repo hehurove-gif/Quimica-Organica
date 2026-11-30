@@ -268,7 +268,7 @@ export function semidesarrollada(mol, chain, opts = {}) {
 
 /**
  * @typedef {{ x: number, y: number }} Pt
- * @typedef {{ bond?: number, fontSize?: number, locants?: boolean, compress?: boolean }} RenderOptions
+ * @typedef {{ bond?: number, fontSize?: number, locants?: boolean, compress?: boolean, label?: string }} RenderOptions
  */
 
 /** @param {string} s */
@@ -420,7 +420,9 @@ export function locantSide(pos, chain, i) {
 export function atomLabel(mol, id, pos) {
   const el = mol.element(id);
   const h = mol.implicitH(id);
-  if (el !== 'C' && h === 0) return [{ t: el, sub: false }];
+  const q = mol.atoms[id].q ?? 0;
+  const charge = q < 0 ? '⁻' : q > 0 ? '⁺' : '';
+  if (el !== 'C' && h === 0) return [{ t: el + charge, sub: false }];
   const nbs = mol.neighbors(id);
   const me = /** @type {Pt} */ (pos.get(id));
   const leafToRight = nbs.length === 1 && /** @type {Pt} */ (pos.get(nbs[0].id)).x > me.x + 4;
@@ -437,6 +439,7 @@ export function atomLabel(mol, id, pos) {
     out.push({ t: el, sub: false });
     hPart();
   }
+  if (charge) out.push({ t: charge, sub: false });
   return out;
 }
 
@@ -579,7 +582,7 @@ export function renderSvg(mol, chain, opts = {}) {
     });
   }
 
-  const label = esc(semidesarrollada(mol, chain, { compress: opts.compress }));
+  const label = esc(opts.label ?? semidesarrollada(mol, chain, { compress: opts.compress }));
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" class="mol" viewBox="${f(minX)} ${f(minY)} ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">` +
     `<g class="bonds" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none">${lines.join('')}</g>` +

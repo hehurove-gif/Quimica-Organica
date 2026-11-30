@@ -1,6 +1,7 @@
 // @ts-check
 import { analyze } from '../core/analyze.js';
-import { renderSvg, semidesarrollada } from '../core/render.js';
+import { renderSvg } from '../core/render.js';
+import { textoSemi } from '../core/texto-semi.js';
 import { renderSkeletal, supportsSkeletal } from '../core/skeletal.js';
 import { moleculeToDraft, moleculeToRing } from '../core/construct.js';
 import { showView } from './vistas.js';
@@ -36,8 +37,7 @@ function el(tag, cls, text) {
 /** Fórmula semidesarrollada en una línea, comprimida o no según el botón. */
 function renderSemi() {
   if (!current || !current.molecule) return;
-  if (current.aromatic) { $('semi').textContent = current.semidesarrollada || ''; return; }
-  $('semi').textContent = semidesarrollada(current.molecule, current.chain, { compress: compChk.checked });
+  $('semi').textContent = textoSemi(current, { compress: compChk.checked });
 }
 
 /** Quita los resaltados. */
@@ -102,7 +102,10 @@ function renderDrawing() {
   $('comp-caja').hidden = esqueletica; // la esquelética no escribe CH₂ que comprimir
   if (esqueletica) $('svg').innerHTML = renderSkeletal(a.molecule, a.chain, { locants: locChk.checked });
   else if (a.aromatic) $('svg').innerHTML = a.aromatic.svg({ locants: locChk.checked });
-  else $('svg').innerHTML = renderSvg(a.molecule, a.chain, { locants: locChk.checked, compress: compChk.checked });
+  else {
+    const label = textoSemi(a, { compress: compChk.checked });
+    $('svg').innerHTML = renderSvg(a.molecule, a.chain, { locants: locChk.checked, compress: compChk.checked, label });
+  }
   $('svg').querySelectorAll('[data-atom]').forEach((g) => {
     const id = Number(g.getAttribute('data-atom'));
     g.addEventListener('mouseenter', () => {

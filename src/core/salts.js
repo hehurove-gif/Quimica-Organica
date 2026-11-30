@@ -21,6 +21,14 @@ const COMMON_SALT = /** @type {Record<string, string>} */ ({
 });
 
 /**
+ * Texto semidesarrollado de la sal a partir del del ácido: –COOH pasa a –COO⁻ y se añade el catión.
+ * @param {string} acidText @param {string} ion
+ */
+export function textoSal(acidText, ion) {
+  return `${acidText.replace(/^HOOC/, '⁻OOC').replace(/COOH$/, 'COO⁻')} ${ion}`;
+}
+
+/**
  * @param {string} text
  * @param {Analysis} base
  * @param {(t: string) => Analysis} analyzeFn
@@ -60,7 +68,6 @@ export function analyzeSalt(text, base, analyzeFn) {
   }
   if (common) notes.push({ type: 'comun', severity: 'info', message: `«${anion} de ${cname}» es un nombre común; el sistemático es «${nombre}».`, correct: nombre });
   else if (!correcto) notes.push({ type: 'nombre_canonico', severity: 'aviso', message: `Es la misma estructura, pero el nombre correcto es «${nombre}».`, correct: nombre });
-  const semi = (acid.semidesarrollada ?? '').replace(/^HOOC/, '⁻OOC').replace(/COOH$/, 'COO⁻');
   return {
     ...base,
     status: 'valido',
@@ -72,7 +79,7 @@ export function analyzeSalt(text, base, analyzeFn) {
     names: { sistematico: nombre, iupac2013: nombre, radicofuncional: null },
     correcto: correcto && !common,
     formula: `${mol.formula()}${cat.sym}`,
-    semidesarrollada: `${semi} ${cat.ion}`,
+    semidesarrollada: textoSal(acid.semidesarrollada ?? '', cat.ion),
     steps: acid.steps,
   };
 }
