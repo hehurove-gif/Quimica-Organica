@@ -197,6 +197,7 @@ class Reader {
     const el = HALO.find((x) => this.has(x)) ?? ['C', 'O', 'N'].find((x) => this.has(x));
     if (!el) {
       const rest = this.s.slice(this.i);
+      if (h > 0 && !/^[A-Za-z]/.test(rest)) throw new SemiError('No leo un H suelto: escríbelo junto a su átomo (por ejemplo, OH o NH2).');
       if (!rest) throw new SemiError('La fórmula termina antes de tiempo: falta un átomo.');
       throw new SemiError(`No reconozco «${rest.slice(0, 4)}». Uso C, H, O, N, F, Cl, Br e I, con los enlaces - = ≡ (o #) y paréntesis para las ramas.`);
     }
@@ -235,9 +236,9 @@ class Reader {
     while (this.has('(') && !this.atRepeat()) this.branch(id);
   }
 
-  /** «(CH2)5» es un tramo de la cadena repetido, no una rama. */
+  /** «(CH2)5» o «(CHOH)4» son tramos repetidos de la cadena: no pueden ser ramas. */
   atRepeat() {
-    return /^\(CH2\)/.test(this.s.slice(this.i));
+    return /^\((CH2|CHOH)\)/.test(this.s.slice(this.i));
   }
 
   /** Rama entre paréntesis, quizá repetida: (CH3)2, (=O), (CH2-CH3). @param {number} at */
@@ -259,14 +260,16 @@ class Reader {
     this.i = end;
   }
 
-  /** Tramo (CH2)n dentro de la cadena. @returns {{ entry: number, exit: number, closed: boolean }} */
+  /** Tramo (CH2)n o (CHOH)n dentro de la cadena. @returns {{ entry: number, exit: number, closed: boolean }} */
   repeat() {
-    this.i += '(CH2)'.length;
+    const hydroxy = this.has('(CHOH)');
+    this.i += (hydroxy ? '(CHOH)' : '(CH2)').length;
     const n = this.count();
     let entry = -1;
     let exit = -1;
     for (let k = 0; k < n; k++) {
-      const c = this.atom('C', 2, 'CH2');
+      const c = this.atom('C', hydroxy ? 1 : 2, hydroxy ? 'CHOH' : 'CH2');
+      if (hydroxy) this.bond(c, this.atom('O', 1, 'OH'), 1);
       if (exit >= 0) this.bond(exit, c, 1);
       else entry = c;
       exit = c;
@@ -344,7 +347,8 @@ export function parseSemi(text) {
     const where = `En «${r.src[a.id]}» (átomo ${a.id + 1} de ${a.el})`;
     if (used > max) return no(`${where} hay ${used} enlaces, pero el ${a.el} admite como máximo ${max}.`);
     if (max - used !== r.h[a.id]) {
-      return no(`${where} escribiste ${hyd(r.h[a.id])}, pero con ${used} ${used === 1 ? 'enlace' : 'enlaces'} le ${max - used === 1 ? 'corresponde' : 'corresponden'} ${hyd(max - used)}.`);
+      const pista = /COH(?!\d)/.test(s) && !/COOH/.test(s) ? ' Si querías un aldehído, se escribe CHO.' : '';
+      return no(`${where} escribiste ${hyd(r.h[a.id])}, pero con ${used} ${used === 1 ? 'enlace' : 'enlaces'} le ${max - used === 1 ? 'corresponde' : 'corresponden'} ${hyd(max - used)}.${pista}`);
     }
   }
   const issues = mol.validate();

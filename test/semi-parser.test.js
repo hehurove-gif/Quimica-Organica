@@ -86,6 +86,7 @@ test('formas habituales escritas a mano', () => {
     'CH3CONHCH3': 'CC(=O)NC',
     'CH3(CH2)4CH3': 'CCCCCC',
     'CH2Cl-CHBr2': 'ClCC(Br)Br',
+    'HOCH2(CHOH)2CHO': 'OCC(O)C(O)C=O',
     'CF3-CH3': 'FC(F)(F)C',
     'CH4': 'C',
   };
@@ -107,6 +108,8 @@ test('rechaza lo que no cuadra y explica por qué, sin corregirlo', () => {
     ['⁻OOC–CH₃ Na⁺', /cargas/],
     ['–[CH₂–CH₂]ₙ–', /corchetes/],
     ['', /Escribe/],
+    ['CH3COH', /se escribe CHO/],
+    ['CH3-CH2-O-O-H', /H suelto/],
     ['(CH2)999', /subíndice/],
   ];
   for (const [texto, patron] of casos) {
