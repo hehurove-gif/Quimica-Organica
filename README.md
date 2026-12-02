@@ -40,3 +40,7 @@ Alcance actual: alcanos, alquenos, alquinos, halogenuros, alcoholes, éteres, al
 ## Reacciones
 
 Pestaña «Reacciones»: 12 tipos del compendio (esterificación, oxidación, reducción, Markovnikov, Zaitsev, descarboxilación, saponificación, hidrólisis, halogenación, combustión, polimerización, hidrogenación) con ecuación balanceada, estructuras, paso a paso y modo práctica. Ver `docs/reacciones.md`.
+
+## Pestaña «Dibujar» (rama `esqueletico`)
+
+Lienzo en fórmula esquelética: toca un átomo para añadir otro, toca un enlace para pasar de sencillo a doble a triple, elige el elemento (C, O, N, F, Cl, Br, I o benceno), une, borra, deshace y ordena. El nombre y la semidesarrollada se calculan en vivo con las mismas reglas deterministas; si la estructura no se puede nombrar, lo dice. Incluye dos prácticas («dibuja este nombre» y «nombra este dibujo») y entrada de fórmulas semidesarrolladas escritas a mano (`CH3-CH(CH3)-CH2-OH`). Núcleo sin DOM en `src/core/sketch.js`, `semi-parser.js` y `practica.js`; interfaz en `src/ui/lienzo.js`. Límites: sin cis/trans ni R/S, sin sales, polímeros ni anillos distintos del benceno, y se nombran dibujos de hasta 30 átomos.
