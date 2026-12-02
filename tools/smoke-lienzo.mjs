@@ -101,6 +101,13 @@ for (const movil of [false, true]) {
   await p.fill('#l-semi-in', 'CH2-CH3');
   await p.click('#l-semi-dibujar');
   console.log('     aviso fórmula mala:', (await p.textContent('#l-aviso')).slice(0, 60));
+  await limpiar();
+  await elemento('Ph'); await tocar('fondo');
+  await comprobar('benceno');
+  await elemento('C'); await tocar('a0');
+  await comprobar('tolueno');
+  await elemento('O'); await tocar('a3');
+  await comprobar('4-metilfenol');
   // ida y vuelta: nombre → lienzo
   await p.click('#tab-nombre');
   await p.fill('#nombre', '3-metilbutanal');

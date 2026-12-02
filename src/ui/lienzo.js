@@ -119,7 +119,8 @@ function tocarAtomo(id) {
   const s = historia.present;
   const herramienta = elegido('l-herramienta');
   const el = elegido('l-elemento');
-  if (herramienta === 'dibujar') aplicar(S.addBonded(s, id, el));
+  if (el === 'Ph' && herramienta !== 'dibujar') aviso('El anillo de benceno solo se añade con la herramienta «Dibujar».');
+  else if (herramienta === 'dibujar') aplicar(el === 'Ph' ? S.addPhenyl(s, id) : S.addBonded(s, id, el));
   else if (herramienta === 'cambiar') aplicar(S.setElement(s, id, el));
   else if (herramienta === 'borrar') {
     caja = null;
@@ -170,7 +171,9 @@ function pintar() {
     const fondo = /** @type {SVGElement} */ (svgEl('rect', { x: c.x, y: c.y, width: c.w, height: c.h, class: 'l-toque' }));
     tocable(fondo, 'fondo', 'Poner el primer átomo', () => {
       // a la izquierda: la cadena crece hacia la derecha
-      aplicar(S.addLoose(historia.present, elegido('l-elemento'), { x: c.x + c.w * 0.22, y: 0 }));
+      const el = elegido('l-elemento');
+      const donde = { x: c.x + c.w * 0.22, y: 0 };
+      aplicar(el === 'Ph' ? S.addRing(historia.present, donde) : S.addLoose(historia.present, el, donde));
     });
     svg.append(t, fondo);
   } else {

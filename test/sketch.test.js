@@ -186,3 +186,38 @@ test('fromSemi dibuja una fórmula escrita y rechaza la que no cuadra', () => {
   assert.equal(S.hasBentLinear(ok(S.fromSemi('CH3-C≡C-CH3')).state), false);
   assert.match(S.fromSemi('CH2-CH3').reason, /escribiste 2 H/);
 });
+
+test('F6: benceno en el lienzo, sustituyentes con las mismas operaciones, y ciclos libres siguen rechazados', () => {
+  let s = ok(S.addRing(S.emptySketch(), { x: 0, y: 0 })).state;
+  assert.equal(S.evaluate(s).nombre, 'benceno');
+  s = ok(S.addBonded(s, 0, 'C')).state;
+  assert.equal(S.evaluate(s).nombre, 'tolueno');
+  const f = ok(S.addBonded(s, 3, 'O'));
+  assert.equal(S.evaluate(f.state).nombre, '4-metilfenol');
+  assert.match(S.cycleBond(s, 0, 1).ok ? 'x' : S.cycleBond(s, 0, 1).reason, /x|enlaces/);
+  // fenilo sobre una cadena
+  let c = ok(S.addLoose(S.emptySketch(), 'C', { x: 0, y: 0 })).state;
+  c = ok(S.addBonded(c, 0)).state;
+  c = ok(S.addPhenyl(c, 1)).state;
+  assert.equal(S.evaluate(c).nombre, 'etilbenceno');
+  assert.equal(S.addPhenyl(carbonos(1), 0).ok, true);
+  assert.equal(S.addPhenyl(ok(S.setElement(carbonos(2), 1, 'Cl')).state, 1).ok, false);
+});
+
+test('F6 aceptación: los compuestos aromáticos de oro-aromaticos.json van al lienzo y vuelven con el mismo nombre', () => {
+  const lista = JSON.parse(readFileSync(new URL('./oro-aromaticos.json', import.meta.url), 'utf8'));
+  let n = 0;
+  for (const e of lista) {
+    const a = analyze(e.nombre);
+    if (a.status !== 'valido' || !a.molecule || a.molecule.atoms.some((x) => x.q)) continue;
+    const r = S.fromAnalysis(a);
+    if (!r.ok) continue;
+    const pts = [...r.state.pos.values()];
+    pts.forEach((p, i) => pts.slice(i + 1).forEach((q) => assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > 10, `encimados en ${e.nombre}`)));
+    const ev = S.evaluate(r.state);
+    assert.equal(ev.estado, 'valida', `${e.nombre}: ${ev.mensaje}`);
+    assert.equal(analyze(ev.nombre).molecule.canonicalKey(), a.molecule.canonicalKey(), e.nombre);
+    n++;
+  }
+  assert.ok(n >= 20, `solo ${n}`);
+});

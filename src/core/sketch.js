@@ -11,6 +11,7 @@ import { layout, isLinear, semidesarrollada } from './render.js';
 import { nameMolecule } from './namer.js';
 import { analyze } from './analyze.js';
 import { parseSemi } from './semi-parser.js';
+import { nameAromatic } from './aromatic.js';
 
 /**
  * @typedef {{ x: number, y: number }} Pt
@@ -81,7 +82,7 @@ function clearance(s, p) {
  */
 export function freePosition(s, from, order = 1) {
   const o = /** @type {Pt} */ (s.pos.get(from));
-  const nbs = s.mol.neighbors(from);
+  const nbs = s.mol.neighbors(from).filter((n) => s.pos.has(n.id));
   const taken = nbs.map((n) => {
     const q = /** @type {Pt} */ (s.pos.get(n.id));
     return Math.atan2(q.y - o.y, q.x - o.x);
@@ -156,6 +157,49 @@ export function addBonded(s, from, el = 'C', order = 1, point) {
   out.pos.set(id, { x: p.x, y: p.y });
   out.mol.addBond(from, id, order);
   return yes(out, id);
+}
+
+/** Seis carbonos en hexágono, con dobles enlaces alternos (Kekulé). Devuelve los ids del anillo. @param {Sketch} out @param {Pt} c @param {number} [rot] @returns {number[]} */
+function putRing(out, c, rot = 0) {
+  const ids = [];
+  for (let i = 0; i < 6; i++) {
+    const a = rot + (Math.PI / 3) * i;
+    const id = out.mol.addAtom('C');
+    out.pos.set(id, { x: c.x + Math.cos(a) * BOND, y: c.y + Math.sin(a) * BOND });
+    ids.push(id);
+  }
+  for (let i = 0; i < 6; i++) out.mol.addBond(ids[i], ids[(i + 1) % 6], i % 2 === 0 ? 2 : 1);
+  return ids;
+}
+
+/**
+ * Anillo de benceno suelto centrado en `point`.
+ * @param {Sketch} s @param {Pt} point @returns {Result}
+ */
+export function addRing(s, point) {
+  if (s.mol.atoms.length + 6 > MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
+  const out = copy(s);
+  const ids = putRing(out, point);
+  return yes(out, ids[0]);
+}
+
+/**
+ * Fenilo (anillo de benceno) unido por un enlace sencillo a `from`.
+ * @param {Sketch} s @param {number} from @returns {Result}
+ */
+export function addPhenyl(s, from) {
+  if (!exists(s, from)) return no('Ese átomo ya no existe.');
+  if (s.mol.atoms.length + 6 > MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
+  if (s.mol.implicitH(from) < 1) return no(fullReason(s.mol, from));
+  const p = freePosition(s, from, 1);
+  const o = /** @type {Pt} */ (s.pos.get(from));
+  const ang = Math.atan2(p.y - o.y, p.x - o.x);
+  const out = copy(s);
+  const centre = { x: o.x + Math.cos(ang) * BOND * 2, y: o.y + Math.sin(ang) * BOND * 2 };
+  // el vértice más cercano al átomo de origen va primero
+  const ids = putRing(out, centre, ang + Math.PI);
+  out.mol.addBond(from, ids[0], 1);
+  return yes(out, ids[0]);
 }
 
 /** Orden actual del enlace a–b (0 si no hay). @param {Molecule} mol @param {number} a @param {number} b */
@@ -286,8 +330,9 @@ function longestPath(mol) {
  */
 export function tidy(s) {
   if (s.mol.atoms.length < 2) return no('No hay nada que ordenar.');
+  if (!s.mol.isTree()) return no('Todavía no reordeno dibujos con anillo.');
   if (s.mol.components().length > 1) return no('Une las piezas sueltas (o bórralas) antes de ordenar.');
-  if (!s.mol.isTree()) return no('Todavía no puedo reordenar un dibujo con anillo.');
+  if (!s.mol.isTree()) return no('Todavía no reordeno dibujos con anillo.');
   const named = s.mol.atoms.length <= MAX_ATOMS_NAME ? nameMolecule(s.mol) : null;
   const chain = named?.ok && named.chain ? named.chain : longestPath(s.mol);
   return yes({ mol: s.mol.clone(), pos: layout(s.mol, chain, BOND) });
@@ -299,12 +344,37 @@ export function tidy(s) {
  * @returns {Result}
  */
 export function fromMolecule(mol, chain) {
-  if (!mol.isTree()) return no('El lienzo todavía no admite este anillo.');
+  const ring = mol.isTree() ? null : mol.benzeneRing();
+  if (!mol.isTree() && !ring) return no('El lienzo solo admite cadenas y anillos de benceno.');
   if (mol.atoms.some((a) => a.q)) return no('El lienzo no maneja átomos con carga.');
   if (mol.atoms.some((a) => !ELEMENTS.includes(a.el))) return no('El compuesto tiene un elemento que el lienzo no maneja.');
   if (mol.atoms.length > MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
   const own = mol.clone();
+  if (ring) return yes({ mol: own, pos: layoutRing(own, ring.ring) });
   return yes({ mol: own, pos: layout(own, chain, BOND) });
+}
+
+/**
+ * Posiciones de un benceno con sustituyentes: hexágono y, desde él, cada rama con el mismo
+ * criterio de ángulo libre que usa el lienzo.
+ * @param {Molecule} mol @param {number[]} ring @returns {Map<number, Pt>}
+ */
+function layoutRing(mol, ring) {
+  const s = { mol, pos: new Map() };
+  ring.forEach((id, i) => {
+    const a = (Math.PI / 3) * i;
+    s.pos.set(id, { x: Math.cos(a) * BOND, y: Math.sin(a) * BOND });
+  });
+  const queue = [...ring];
+  while (queue.length) {
+    const cur = /** @type {number} */ (queue.shift());
+    for (const nb of mol.neighbors(cur)) {
+      if (s.pos.has(nb.id)) continue;
+      s.pos.set(nb.id, freePosition(s, cur, nb.order));
+      queue.push(nb.id);
+    }
+  }
+  return s.pos;
 }
 
 /**
@@ -368,6 +438,17 @@ export function evaluate(s) {
   /** @param {string} why @returns {Evaluation} */
   const unnamed = (why) => ({ ...base, estado: 'sin_nombre', mensaje: why });
   if (mol.atoms.length > MAX_ATOMS_NAME) return unnamed(`Por ahora solo nombro dibujos de hasta ${MAX_ATOMS_NAME} átomos (sin contar hidrógenos).`);
+  if (!mol.isTree()) {
+    if (!mol.benzeneRing()) return unnamed('Solo se nombran cadenas y anillos de benceno (con sus dobles enlaces alternos).');
+    const ar = nameAromatic(mol);
+    if (!ar.ok) return unnamed(`No puedo nombrar este benceno: ${ar.reason}.`);
+    if (!ar.systematic) return unnamed('No puedo nombrar este benceno.');
+    const back = analyze(ar.systematic);
+    if (!back.molecule || back.molecule.canonicalKey() !== mol.canonicalKey()) {
+      return unnamed('Esta estructura todavía no está soportada: no puedo comprobar su nombre, así que no lo muestro.');
+    }
+    return { ...base, estado: 'valida', nombre: ar.systematic, iupac2013: ar.systematic, semidesarrollada: back.semidesarrollada, chain: [] };
+  }
   const r = nameMolecule(mol);
   if (!r.ok) return unnamed(r.reason);
   if (!r.systematic) return unnamed('Todavía no puedo nombrar esta estructura.');
