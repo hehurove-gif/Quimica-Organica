@@ -40,6 +40,10 @@ texto ──► parser.js ──► AST ──► build.js ──► Molecule �
 - Sin editor visual ni estructura→nombre desde un dibujo (el nombre canónico ya existe en el núcleo; falta el constructor/editor).
 - Los casos de referencia los revisó un asistente: **deben revisarse por un profesor de Química** (el oráculo de pruebas aún no es independiente).
 
+## Fórmula esquelética
+
+`skeletal.js` dibuja el SVG de líneas. `skeletalSvgAt(mol, pos)` recibe las posiciones aparte (para reutilizarlo en un futuro lienzo); `renderSkeletal(mol, chain)` usa el acomodo de `layout()`. `supportsSkeletal(analisis)` la niega en anillos, sales y polímeros, donde se perdería información. `layout()` dibuja a 180° los átomos con un triple enlace o dos dobles (`isLinear`). Pruebas: `test/skeletal.test.js`, `test/render-lineal.test.js`; humo de UI: `tools/smoke-esqueletica.mjs`. No representa estereoquímica: el zigzag no indica cis/trans.
+
 ## Derivados del benceno
 
 Módulo propio, separado del analizador de cadenas: `aromatic.js` (lectura de nombres, construcción, nombre IUPAC), `aromatic-analysis.js` (estados, notas, pasos), `aromatic-render.js` (hexágono SVG y fórmula condensada). `analyze()` lo consulta primero; si el texto no termina en un padre aromático, sigue el flujo de cadenas. El anillo se modela con enlaces de Kekulé; `Molecule.canonicalKey()` lo trata como aromático (menor de 12 lecturas). El nitro usa cargas formales (N⁺, O⁻) y el sulfo azufre con valencia 6. El constructor admite `RingDraft` (6 posiciones).

@@ -2,6 +2,12 @@
 
 Fecha: 2026-11-21 (v0.2: 2026-11-18) · Comandos: `npm test`, `npm run typecheck`, `python3 tools/check_golden.py`.
 
+## Vista esquelética (2026-11-29, rama `esqueletico`)
+
+`npm test`: 507/507 · `npm run typecheck`: limpio · humo en Chrome (`smoke-esqueletica.mjs`, `smoke-ui.mjs`, `smoke-reacciones.mjs`): sin errores de consola; a 360 px la página no se desborda en horizontal. Capturas de una muestra revisadas por el asistente. Falta probar en un teléfono real.
+
+Las secciones siguientes son de la v0.3.
+
 ## Resumen
 
 | Comprobación | Resultado |
@@ -73,3 +79,13 @@ Fecha: 2026-11-21 (v0.2: 2026-11-18) · Comandos: `npm test`, `npm run typecheck
 ## Limitación del oráculo
 
 No hay RDKit ni OPSIN en el entorno. La tabla de oro la escribí yo; el verificador en Python solo comprueba la fórmula a partir del SMILES, **no los nombres**. La corrección de los nombres de la tabla necesita revisión docente.
+
+
+## Lienzo (fases 2–6, rama esqueletico)
+
+- `npm test`: 540/540; `npm run typecheck` limpio.
+- Aceptación F2: los compuestos de la tabla de oro se redibujan solo con operaciones del lienzo y conservan la clave canónica.
+- Aceptación F5: `parseSemi` lee lo que escribe `semidesarrollada()` (con y sin compresión) para toda la tabla de oro y para 500+ moléculas aleatorias.
+- Aceptación F6: los aromáticos de `oro-aromaticos.json` van al lienzo y vuelven con el mismo nombre.
+- Humo en navegador (`tools/smoke-lienzo.mjs`, ratón a 1000 px y toque a 360 px): 2-propanol, ácido 2-metilpropanoico, 3-hexino y etanoato de metilo dibujados a mano, sin errores de consola ni desborde horizontal. Pendiente: probar en un teléfono real.
+- Revisión por un agente independiente: 0 nombres incorrectos; corregidos átomos encimados, fugas en práctica y un hueco en el lector.
