@@ -179,3 +179,10 @@ test('deshacer y rehacer', () => {
   const vacio = S.createHistory();
   assert.equal(S.redo(vacio), vacio);
 });
+
+test('fromSemi dibuja una fórmula escrita y rechaza la que no cuadra', () => {
+  const r = ok(S.fromSemi('CH3-CH(CH3)-CH2-OH'));
+  assert.equal(S.evaluate(r.state).nombre, '2-metil-1-propanol');
+  assert.equal(S.hasBentLinear(ok(S.fromSemi('CH3-C≡C-CH3')).state), false);
+  assert.match(S.fromSemi('CH2-CH3').reason, /escribiste 2 H/);
+});

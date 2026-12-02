@@ -10,6 +10,7 @@ import { Molecule, VALENCE } from './molecule.js';
 import { layout, isLinear, semidesarrollada } from './render.js';
 import { nameMolecule } from './namer.js';
 import { analyze } from './analyze.js';
+import { parseSemi } from './semi-parser.js';
 
 /**
  * @typedef {{ x: number, y: number }} Pt
@@ -304,6 +305,19 @@ export function fromMolecule(mol, chain) {
   if (mol.atoms.length > MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
   const own = mol.clone();
   return yes({ mol: own, pos: layout(own, chain, BOND) });
+}
+
+/**
+ * Lleva al lienzo una fórmula semidesarrollada escrita a mano. Si el texto no cuadra, dice por qué.
+ * @param {string} text
+ * @returns {Result}
+ */
+export function fromSemi(text) {
+  const r = parseSemi(text);
+  if (!r.ok) return no(r.reason);
+  const mol = r.molecule;
+  const named = mol.atoms.length <= MAX_ATOMS_NAME ? nameMolecule(mol) : null;
+  return fromMolecule(mol, named?.ok && named.chain ? named.chain : longestPath(mol));
 }
 
 /**

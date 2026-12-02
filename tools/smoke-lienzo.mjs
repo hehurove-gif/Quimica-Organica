@@ -94,6 +94,13 @@ for (const movil of [false, true]) {
   console.log('     «ver explicación» abre:', await p.inputValue('#nombre'), await p.isVisible('#vista-nombre'));
   await p.click('#tab-lienzo');
 
+  await limpiar();
+  await p.fill('#l-semi-in', 'CH3-CH(CH3)-CH2-OH');
+  await p.press('#l-semi-in', 'Enter');
+  await comprobar('2-metil-1-propanol');
+  await p.fill('#l-semi-in', 'CH2-CH3');
+  await p.click('#l-semi-dibujar');
+  console.log('     aviso fórmula mala:', (await p.textContent('#l-aviso')).slice(0, 60));
   // ida y vuelta: nombre → lienzo
   await p.click('#tab-nombre');
   await p.fill('#nombre', '3-metilbutanal');

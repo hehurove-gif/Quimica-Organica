@@ -420,6 +420,20 @@ $('l-revelar-nombre').addEventListener('click', () => {
   resolver();
   informar();
 });
+const semiIn = /** @type {HTMLInputElement} */ ($('l-semi-in'));
+function dibujarSemi() {
+  const r = S.fromSemi(semiIn.value);
+  if (!r.ok) {
+    aviso(r.reason);
+    return;
+  }
+  caja = null;
+  aplicar({ ok: true, state: r.state });
+}
+$('l-semi-dibujar').addEventListener('click', dibujarSemi);
+semiIn.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') dibujarSemi();
+});
 // al mostrar la pestaña ya se conoce el ancho real
 $('tab-lienzo').addEventListener('click', () => {
   caja = null;
