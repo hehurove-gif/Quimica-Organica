@@ -291,9 +291,10 @@ export function verify(d, text) {
  * @param {{ molecule: import('./molecule.js').Molecule, formula: string, canonicalName: string | null } | null} mine
  * @param {string} text
  * @param {string} [pista] consejo cuando el nombre resulta ser un isómero
+ * @param {boolean} [ocultar] no revelar la fórmula de la estructura (modo práctica)
  * @returns {Verdict}
  */
-export function compareName(mine, text, pista = 'Revisa la cadena principal, la numeración y los localizadores.') {
+export function compareName(mine, text, pista = 'Revisa la cadena principal, la numeración y los localizadores.', ocultar = false) {
   /** @type {Verdict} */
   const base = { verdict: 'vacio', message: '', student: null, notes: [], expected: null };
   if (text.trim() === '') return { ...base, message: 'Escribe el nombre que crees que tiene la estructura.' };
@@ -317,8 +318,8 @@ export function compareName(mine, text, pista = 'Revisa la cadena principal, la 
     ...base,
     verdict: same ? 'isomero' : 'distinta',
     message: same
-      ? `Tu nombre tiene la misma fórmula (${mine.formula}) pero describe otra molécula: es un isómero. ${pista}`
-      : `Tu nombre describe otra molécula: ${a.formula}, y la estructura dibujada es ${mine.formula}. Revisa qué grupos y cuántos carbonos tiene la estructura.`,
+      ? `Tu nombre tiene la misma fórmula${ocultar ? '' : ` (${mine.formula})`} pero describe otra molécula: es un isómero. ${pista}`
+      : `Tu nombre describe otra molécula: ${a.formula}, y la estructura dibujada es ${ocultar ? 'otra' : mine.formula}. Revisa qué grupos y cuántos carbonos tiene la estructura.`,
     student, notes, expected: mine.canonicalName,
   };
 }

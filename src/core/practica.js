@@ -20,7 +20,7 @@ export const EJERCICIOS = [
  * Elige un ejercicio distinto del actual. @param {string} actual @param {() => number} [azar]
  */
 export function otroEjercicio(actual, azar = Math.random) {
-  const opciones = EJERCICIOS.filter((n) => n !== actual);
+  const opciones = EJERCICIOS.filter((n) => n !== actual && analyze(n).names?.sistematico !== actual);
   return opciones[Math.floor(azar() * opciones.length) % opciones.length];
 }
 
@@ -82,5 +82,7 @@ export function verificarNombreDelDibujo(s, text) {
   return compareName(
     ev.estado === 'vacio' ? null : { molecule: s.mol, formula: s.mol.formula(), canonicalName: ev.nombre },
     text,
+    undefined,
+    true,
   );
 }

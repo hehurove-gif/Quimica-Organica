@@ -151,8 +151,9 @@ export function addBonded(s, from, el = 'C', order = 1, point) {
   if (s.mol.atoms.length >= MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
   if (s.mol.implicitH(from) < order) return no(fullReason(s.mol, from));
   if (VALENCE[el] < order) return no(`El ${NOMBRES_EL[el]} no puede formar un enlace ${ENLACE[order]}.`);
-  const out = copy(s);
   const p = point ?? freePosition(s, from, order);
+  if (clearance(s, p) < BOND * 0.5) return no('No hay sitio libre alrededor de ese átomo: usa «Ordenar» o borra algo.');
+  const out = copy(s);
   const id = out.mol.addAtom(el);
   out.pos.set(id, { x: p.x, y: p.y });
   out.mol.addBond(from, id, order);
@@ -194,8 +195,9 @@ export function addPhenyl(s, from) {
   const p = freePosition(s, from, 1);
   const o = /** @type {Pt} */ (s.pos.get(from));
   const ang = Math.atan2(p.y - o.y, p.x - o.x);
-  const out = copy(s);
   const centre = { x: o.x + Math.cos(ang) * BOND * 2, y: o.y + Math.sin(ang) * BOND * 2 };
+  if (clearance(s, centre) < BOND * 1.4) return no('No hay sitio libre alrededor de ese átomo para el anillo.');
+  const out = copy(s);
   // el vértice más cercano al átomo de origen va primero
   const ids = putRing(out, centre, ang + Math.PI);
   out.mol.addBond(from, ids[0], 1);

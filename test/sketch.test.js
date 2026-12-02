@@ -221,3 +221,11 @@ test('F6 aceptación: los compuestos aromáticos de oro-aromaticos.json van al l
   }
   assert.ok(n >= 20, `solo ${n}`);
 });
+
+test('no se encima nada: el cuarto fenilo en un mismo carbono se rechaza', () => {
+  let s = ok(S.addLoose(S.emptySketch(), 'C', { x: 0, y: 0 })).state;
+  for (let i = 0; i < 3; i++) s = ok(S.addPhenyl(s, 0)).state;
+  assert.equal(S.addPhenyl(s, 0).ok, false);
+  const dos = carbonos(2);
+  assert.equal(S.addBonded(dos, 1, 'C', 1, dos.pos.get(0)).ok, false);
+});

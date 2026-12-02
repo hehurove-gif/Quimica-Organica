@@ -119,6 +119,14 @@ class Reader {
       hang(c, 'N', 2);
       return one(c);
     }
+    if (this.has('HCON(')) {
+      this.i += 4;
+      const c = carbon(1, 'HCON');
+      const n = this.atom('N', 0, 'N');
+      this.bond(c, n, 1);
+      this.branches(n);
+      return { entry: c, exit: n, closed: false };
+    }
     if (this.eat('HCONH')) {
       const c = carbon(1, 'HCONH');
       const n = hang(c, 'N', 1);

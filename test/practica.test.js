@@ -59,3 +59,9 @@ test('nombra este dibujo', () => {
   assert.equal(verificarNombreDelDibujo(emptySketch(), 'etanol').verdict, 'sin_estructura');
   assert.equal(verificarNombreDelDibujo(removeBond(s, 0, 1).state, 'etanol').verdict, 'sin_estructura');
 });
+
+test('modo práctica no revela la fórmula del dibujo ni repite ejercicio por nombre equivalente', () => {
+  const v = verificarNombreDelDibujo(dibujo('2-metilbutano'), 'butano');
+  assert.doesNotMatch(v.message, /C₅H₁₂/);
+  for (let i = 0; i < 20; i++) assert.notEqual(otroEjercicio('metoxietano', () => i / 20), 'etil metil éter');
+});

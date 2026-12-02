@@ -132,3 +132,9 @@ test('entradas basura no lanzan excepciones', () => {
     if (r.ok) assert.deepEqual(r.molecule.validate(), [], s);
   }
 });
+
+test('amida N,N-disustituida escrita como la dibuja la app', () => {
+  const a = analyze('N,N-dimetilmetanamida');
+  mismaMolecula(semidesarrollada(a.molecule, a.chain), a.molecule);
+  mismaMolecula('HCON(CH3)2', a.molecule);
+});

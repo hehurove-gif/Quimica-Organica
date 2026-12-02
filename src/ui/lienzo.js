@@ -38,6 +38,7 @@ function aviso(texto) {
 /** @param {import('../core/sketch.js').Result} r @returns {boolean} */
 function aplicar(r) {
   if (!r.ok) {
+    foco = null;
     aviso(r.reason);
     return false;
   }
@@ -163,7 +164,7 @@ function pintar() {
   svg.setAttribute('width', String(c.w));
   svg.setAttribute('height', String(c.h));
   svg.setAttribute('role', 'group');
-  svg.setAttribute('aria-label', s.mol.atoms.length ? `Dibujo de ${s.mol.formula()}` : 'Lienzo vacío');
+  svg.setAttribute('aria-label', s.mol.atoms.length ? (elegido('l-modo') === 'libre' ? `Dibujo de ${s.mol.formula()}` : 'Dibujo en el lienzo') : 'Lienzo vacío');
 
   if (!s.mol.atoms.length) {
     const t = svgEl('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'l-vacio' });
@@ -190,7 +191,7 @@ function pintar() {
       const p = /** @type {{ x: number, y: number }} */ (s.pos.get(a.id));
       const punto = /** @type {SVGElement} */ (svgEl('circle', { cx: p.x, cy: p.y, r: 21, class: `l-toque l-atomo${unirDesde === a.id ? ' elegido' : ''}` }));
       const h = s.mol.implicitH(a.id);
-      tocable(punto, `a${a.id}`, `${a.el} ${a.id + 1}, ${s.mol.bondSum(a.id)} enlaces, ${h} hidrógenos`, () => tocarAtomo(a.id));
+      tocable(punto, `a${a.id}`, elegido('l-modo') === 'libre' ? `${a.el} ${a.id + 1}, ${s.mol.bondSum(a.id)} enlaces, ${h} hidrógenos` : `${a.el} ${a.id + 1}`, () => tocarAtomo(a.id));
       capa.append(punto);
     }
     svg.append(capa);
@@ -394,7 +395,7 @@ $('l-comprobar-nombre').addEventListener('click', comprobarNombre);
 $('l-pedir-nombre').addEventListener('click', () => {
   objetivo.value = otroEjercicio(objetivo.value);
   resuelto = null;
-  cargarEnLienzo(S.emptySketch());
+  if (historia.present.mol.atoms.length) cargarEnLienzo(S.emptySketch());
   limpiarVeredicto();
 });
 $('l-revelar-dibujo').addEventListener('click', () => {
@@ -431,6 +432,7 @@ function dibujarSemi() {
     return;
   }
   caja = null;
+  unirDesde = null;
   aplicar({ ok: true, state: r.state });
 }
 $('l-semi-dibujar').addEventListener('click', dibujarSemi);
