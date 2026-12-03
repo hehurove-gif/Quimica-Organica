@@ -113,7 +113,33 @@
         </div>
         <p id="l-linea" class="lz-linea"></p>
         <div id="l-ayuda-panel" class="lz-ayuda" hidden>
-          <ul>
+          <figure class="lz-anim" aria-label="Animación: cómo dibujar">
+          <svg viewBox="0 0 300 120" role="img" aria-label="Animación en tres pasos: arrastrar de punto a punto, tocar un enlace para hacerlo doble, tocar un átomo para elegir otro elemento">
+            <g class="lz-puntos" fill="currentColor" opacity=".25">
+              <circle cx="20" cy="30" r="2"/><circle cx="60" cy="30" r="2"/><circle cx="100" cy="30" r="2"/><circle cx="140" cy="30" r="2"/><circle cx="180" cy="30" r="2"/><circle cx="220" cy="30" r="2"/><circle cx="260" cy="30" r="2"/>
+              <circle cx="40" cy="55" r="2"/><circle cx="80" cy="55" r="2"/><circle cx="100" cy="55" r="2"/><circle cx="120" cy="55" r="2"/><circle cx="160" cy="55" r="2"/><circle cx="200" cy="55" r="2"/><circle cx="240" cy="55" r="2"/>
+              <circle cx="20" cy="80" r="2"/><circle cx="60" cy="80" r="2"/><circle cx="100" cy="80" r="2"/><circle cx="140" cy="80" r="2"/><circle cx="180" cy="80" r="2"/><circle cx="220" cy="80" r="2"/><circle cx="260" cy="80" r="2"/>
+            </g>
+            <g class="lz-trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path class="a1" d="M60 80L100 55" pathLength="1"/>
+              <path class="a2" d="M100 55L140 80" pathLength="1"/>
+              <g class="esc-b"><path d="M60 80L100 55L140 80"/><path class="b-doble" d="M103 50L137 71" stroke-width="2.5"/></g>
+              <g class="esc-c"><path d="M60 80L100 55L140 80"/></g>
+            </g>
+            <g class="esc-c">
+              <circle class="c-punto" cx="140" cy="80" r="4" fill="currentColor"/>
+              <text class="c-oh" x="140" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">OH</text>
+              <g class="c-menu" font-size="12" text-anchor="middle">
+                <rect x="156" y="52" width="92" height="26" rx="6" fill="var(--card)" stroke="var(--line)"/>
+                <rect class="c-sel" x="190" y="55" width="24" height="20" rx="4" fill="var(--accent-soft)"/>
+                <text x="168" y="69">C</text><text x="202" y="69" font-weight="700">O</text><text x="236" y="69">N</text>
+              </g>
+            </g>
+            <g class="cursor"><circle r="7" fill="var(--accent)" fill-opacity=".35" stroke="var(--accent)" stroke-width="2"/></g>
+          </svg>
+          <figcaption><span>1 · Arrastra de un punto a otro</span><span>2 · Toca el enlace: doble o triple</span><span>3 · Toca un átomo: elige el elemento</span></figcaption>
+        </figure>
+        <ul>
             <li><b>Dibujar un enlace:</b> pulsa un punto y arrastra hasta un punto vecino. Cada punta o esquina es un carbono y los hidrógenos se completan solos.</li>
             <li><b>Doble o triple:</b> toca el enlace otra vez (o arrastra de nuevo sobre él).</li>
             <li><b>Otro elemento:</b> toca el átomo y elige O, N, F, Cl, Br o I.</li>

@@ -43,4 +43,6 @@ Pestaña «Reacciones»: 12 tipos del compendio (esterificación, oxidación, re
 
 ## Pestaña «Dibujar»
 
+La primera vez se abre sola una mini guía animada de 3 pasos (arrastrar, tocar el enlace, tocar el átomo); después queda en «Ayuda». Es CSS y SVG puro, y se oculta si el sistema pide menos movimiento.
+
 Lienzo en fórmula esquelética con cuadrícula de puntos, como OrgoDraw: pulsa un punto y arrastra a uno vecino para dibujar un enlace; toca un enlace para pasar a doble o triple; toca un átomo para elegir su elemento (C, O, N, F, Cl, Br, I). Tres herramientas (Enlaces, Benceno, Borrar) más Deshacer, Rehacer y Ayuda. El nombre y la semidesarrollada se calculan en vivo con reglas deterministas; si la estructura no se puede nombrar, lo dice. Tres modos: libre, «Dibuja el nombre» (con Comprobar, Pista y Ver la respuesta) y «Nombra el dibujo». También se puede escribir una fórmula semidesarrollada (`CH3-CH(CH3)-CH2-OH`). Núcleo sin DOM en `src/core/sketch.js`, `semi-parser.js` y `practica.js`; interfaz en `src/ui/lienzo.js`. Límites: sin cis/trans ni R/S, sin sales, polímeros ni anillos distintos del benceno, y se nombran dibujos de hasta 30 átomos.

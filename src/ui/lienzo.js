@@ -537,11 +537,19 @@ function pedirDibujo() {
 
 $('l-deshacer').addEventListener('click', deshacer);
 $('l-rehacer').addEventListener('click', rehacer);
-$('l-ayuda').addEventListener('click', () => {
-  const panel = $('l-ayuda-panel');
-  panel.hidden = !panel.hidden;
-  $('l-ayuda').setAttribute('aria-expanded', String(!panel.hidden));
-});
+/** @param {boolean} abierta */
+function mostrarAyuda(abierta) {
+  $('l-ayuda-panel').hidden = !abierta;
+  $('l-ayuda').setAttribute('aria-expanded', String(abierta));
+}
+$('l-ayuda').addEventListener('click', () => mostrarAyuda(Boolean($('l-ayuda-panel').hidden)));
+// La primera vez se muestra la mini guía animada (la preferencia es ligera y opcional).
+try {
+  if (!localStorage.getItem('lz-guia-vista')) {
+    localStorage.setItem('lz-guia-vista', '1');
+    mostrarAyuda(true);
+  }
+} catch { /* sin almacenamiento: la guía queda detrás de «Ayuda» */ }
 document.querySelectorAll('.lz-tool[data-tool]').forEach((b) => b.addEventListener('click', () => elegirHerramienta(/** @type {Herramienta} */ (/** @type {HTMLElement} */ (b).dataset.tool))));
 document.querySelectorAll('.lz-modo').forEach((b) => b.addEventListener('click', () => cambiarModo(/** @type {Modo} */ (/** @type {HTMLElement} */ (b).dataset.modo))));
 $('l-limpiar').addEventListener('click', () => {
