@@ -128,29 +128,56 @@ input[type=range] { width: 100%; }
 .r-esp.sec { opacity: .75; border-style: dashed; }
 .r-notas { padding-left: 1.2em; font-size: .92rem; }
 
-/* Lienzo de dibujo */
-.opciones { border: 0; padding: 0; margin: 8px 0; }
-.opciones legend { font-size: .85rem; color: var(--muted); padding: 0; margin-bottom: 4px; }
-.opciones > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.opciones label { margin: 0; position: relative; }
-.opciones input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.opciones span { display: grid; place-items: center; min-width: 42px; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; font-weight: 600; }
-.opciones input:checked + span { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.opciones input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.acciones { display: flex; flex-wrap: wrap; gap: 6px; }
-.acciones .btn { min-height: 42px; }
-.btn:disabled { opacity: .45; cursor: default; }
-.l-aviso { min-height: 1.5em; margin: 8px 0 4px; color: var(--err); font-size: .92rem; }
-.lienzo { border: 2px dashed var(--line); border-radius: 10px; padding: 0; overflow: hidden; }
-.lienzo svg { display: block; width: 100%; height: auto; max-height: 65vh; touch-action: manipulation; user-select: none; }
-.lienzo svg .atom, .lienzo svg .bonds { pointer-events: none; }
-.l-toque { fill: transparent; cursor: pointer; outline: none; }
-.l-enlace { stroke: transparent; stroke-width: 22; }
-.l-atomo:hover, .l-atomo:focus-visible, .l-atomo.elegido { fill: var(--accent); fill-opacity: .25; }
-.l-atomo.elegido { stroke: var(--accent); stroke-width: 2; }
-.l-enlace:hover, .l-enlace:focus-visible { stroke: var(--accent); stroke-opacity: .25; }
-.l-vacio { fill: var(--muted); font-size: 18px; }
+/* Lienzo de dibujo (pestaña «Dibujar») */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn:disabled, .lz-tool:disabled { opacity: .4; cursor: default; }
+.btn.principal { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+.lz-modos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.lz-modo { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: inherit; font: inherit; cursor: pointer; }
+.lz-modo[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.lz-reto { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+.lz-reto label { font-size: 1.5rem; color: var(--muted); font-weight: 600; }
+.lz-reto input { flex: 1 1 220px; min-width: 0; font-size: 1.6rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: transparent; padding: 2px 4px; }
+.lz-reto input:focus { outline: none; border-bottom-color: var(--accent); }
+.lz-caja { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.lz-barra { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+.lz-espacio { flex: 1 1 0; }
+.lz-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; cursor: pointer; }
+.lz-tool[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.lz-tool:focus-visible, .lz-modo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lz-linea { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); min-height: 1.4em; }
+.lz-ayuda { padding: 4px 14px 10px; border-bottom: 1px solid var(--line); font-size: .93rem; }
+.lz-ayuda ul { margin: 6px 0; padding-left: 18px; }
+.lz-ayuda p { margin: 4px 0 0; color: var(--muted); }
+.lz-lienzo svg { display: block; width: 100%; height: auto; max-height: 62vh; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.lz-lienzo svg .atom, .lz-lienzo svg .bonds { pointer-events: none; }
+.lz-lienzo .puntos { fill: var(--muted); opacity: .55; }
+.lz-lienzo .l-toque { pointer-events: none; fill: transparent; outline: none; }
+.lz-lienzo .l-enlace { stroke: transparent; stroke-width: 20; }
+.lz-lienzo .l-atomo:focus-visible { fill: var(--accent); fill-opacity: .25; }
+.lz-lienzo .l-enlace:focus-visible { stroke: var(--accent); stroke-opacity: .3; }
+.lz-lienzo .l-previa { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; pointer-events: none; }
+.lz-lienzo .l-sobre { fill: var(--accent); fill-opacity: .2; pointer-events: none; }
+.lz-lienzo .l-vacio { fill: var(--muted); font-size: 17px; pointer-events: none; }
+.lz-menu { position: absolute; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.lz-menu button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.lz-menu button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.lz-aviso { min-height: 1.5em; margin: 8px 2px 0; color: var(--err); font-size: .93rem; }
+.lz-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; }
+.lz-acciones > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.lz-acciones .btn { min-height: 44px; }
+.lz-enlace { margin-left: auto; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 10px 6px; }
+.lz-enlace:disabled { opacity: .4; cursor: default; }
+.lz-formula { margin-top: 10px; }
+.lz-formula summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; }
+.lz-formula input { margin: 8px 0; }
 #l-semi:empty { display: none; }
 #l-a-nombre { margin-top: 10px; }
-.reto { margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--info-bg); }
-.reto input { margin-bottom: 8px; }
+@media (max-width: 520px) {
+  .lz-modo { padding: 0 12px; font-size: .92rem; }
+  .lz-barra { gap: 4px; padding: 6px; }
+  .lz-tool { padding: 0 9px; gap: 5px; font-size: .92rem; }
+  #l-deshacer .lz-texto, #l-rehacer .lz-texto, #l-ayuda .lz-texto { display: none; }
+  #l-deshacer, #l-rehacer, #l-ayuda { min-width: 44px; justify-content: center; padding: 0; }
+  .lz-reto label, .lz-reto input { font-size: 1.25rem; }
+}

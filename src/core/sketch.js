@@ -161,7 +161,7 @@ export function addBonded(s, from, el = 'C', order = 1, point) {
 }
 
 /** Seis carbonos en hexágono, con dobles enlaces alternos (Kekulé). Devuelve los ids del anillo. @param {Sketch} out @param {Pt} c @param {number} [rot] @returns {number[]} */
-function putRing(out, c, rot = 0) {
+function putRing(out, c, rot = Math.PI / 6) {
   const ids = [];
   for (let i = 0; i < 6; i++) {
     const a = rot + (Math.PI / 3) * i;
@@ -202,6 +202,69 @@ export function addPhenyl(s, from) {
   const ids = putRing(out, centre, ang + Math.PI);
   out.mol.addBond(from, ids[0], 1);
   return yes(out, ids[0]);
+}
+
+/* ───────────── Cuadrícula (los enlaces se dibujan sobre una malla triangular) ───────────── */
+
+/** Separación horizontal entre columnas de la cuadrícula. */
+export const DX = BOND * Math.cos(Math.PI / 6);
+/** Direcciones de enlace: 30°, 90°, 150°… (los zigzag y los enlaces verticales). */
+const DIRECCIONES = [30, 90, 150, 210, 270, 330].map((g) => (g * Math.PI) / 180);
+
+/** Punto de la cuadrícula más cercano. @param {Pt} p @returns {Pt} */
+export function snapPoint(p) {
+  const i0 = Math.round(p.x / DX);
+  /** @type {Pt} */
+  let best = { x: i0 * DX, y: 0 };
+  let bestD = Infinity;
+  for (let i = i0 - 1; i <= i0 + 1; i++) {
+    const off = Math.abs(i % 2) === 1 ? BOND / 2 : 0;
+    const j = Math.round((p.y - off) / BOND);
+    const q = { x: i * DX, y: j * BOND + off };
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d < bestD) {
+      bestD = d;
+      best = q;
+    }
+  }
+  return best;
+}
+
+/**
+ * Hacia dónde apunta un arrastre que sale de `from`: uno de los seis vecinos de la malla.
+ * @param {Pt} from @param {Pt} p @returns {Pt}
+ */
+export function neighborToward(from, p) {
+  const a = Math.atan2(p.y - from.y, p.x - from.x);
+  const dir = DIRECCIONES.reduce((m, d) => (angDist(d, a) < angDist(m, a) ? d : m));
+  return { x: from.x + Math.cos(dir) * BOND, y: from.y + Math.sin(dir) * BOND };
+}
+
+/** @typedef {{ atom: number } | { point: Pt }} Ref */
+
+/** @param {Pt} a @param {Pt} b */
+const same = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 1;
+
+/**
+ * Arrastre de un punto o átomo a otro. Hace lo que el alumno espera:
+ *  átomo → punto libre: carbono nuevo unido; átomo → átomo: enlaza o sube el orden del enlace;
+ *  punto → punto: dos carbonos unidos; punto → átomo: carbono nuevo unido a ese átomo.
+ * @param {Sketch} s @param {Ref} start @param {Ref} end
+ * @returns {Result}
+ */
+export function dragBond(s, start, end) {
+  if ('atom' in start) {
+    if ('atom' in end) {
+      if (start.atom === end.atom) return no('Arrastra hasta otro punto para dibujar un enlace.');
+      return bondOrder(s.mol, start.atom, end.atom) ? cycleBond(s, start.atom, end.atom) : connect(s, start.atom, end.atom);
+    }
+    return addBonded(s, start.atom, 'C', 1, end.point);
+  }
+  if ('atom' in end) return addBonded(s, end.atom, 'C', 1, start.point);
+  if (same(start.point, end.point)) return no('Arrastra hasta otro punto para dibujar un enlace.');
+  const first = addLoose(s, 'C', start.point);
+  if (!first.ok) return first;
+  return addBonded(first.state, /** @type {number} */ (first.id), 'C', 1, end.point);
 }
 
 /** Orden actual del enlace a–b (0 si no hay). @param {Molecule} mol @param {number} a @param {number} b */
@@ -352,8 +415,17 @@ export function fromMolecule(mol, chain) {
   if (mol.atoms.some((a) => !ELEMENTS.includes(a.el))) return no('El compuesto tiene un elemento que el lienzo no maneja.');
   if (mol.atoms.length > MAX_ATOMS) return no(`El lienzo admite como máximo ${MAX_ATOMS} átomos.`);
   const own = mol.clone();
-  if (ring) return yes({ mol: own, pos: layoutRing(own, ring.ring) });
-  return yes({ mol: own, pos: layout(own, chain, BOND) });
+  return yes({ mol: own, pos: alinear(ring ? layoutRing(own, ring.ring) : layout(own, chain, BOND)) });
+}
+
+/** Desplaza el dibujo para que su primer átomo quede en un punto de la cuadrícula. @param {Map<number, Pt>} pos */
+function alinear(pos) {
+  const first = pos.values().next().value;
+  if (!first) return pos;
+  const to = snapPoint(first);
+  const dx = to.x - first.x;
+  const dy = to.y - first.y;
+  return new Map([...pos].map(([k, v]) => [k, { x: v.x + dx, y: v.y + dy }]));
 }
 
 /**
