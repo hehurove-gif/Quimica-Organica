@@ -83,73 +83,74 @@
   </main>
 
   <main id="vista-lienzo" role="tabpanel" aria-labelledby="tab-lienzo" hidden>
-    <section class="entrada" aria-labelledby="l-titulo">
-      <h2 id="l-titulo">Dibuja una molécula</h2>
-      <p class="ayuda">Dibujas en fórmula esquelética: cada punta o esquina sin letra es un carbono y los hidrógenos se completan solos. Con <b>Dibujar</b>, toca un átomo para añadirle otro del elemento elegido y toca un enlace para cambiarlo (sencillo → doble → triple).</p>
-      <fieldset class="opciones">
-        <legend>Modo</legend>
-        <div>
-          <label><input type="radio" name="l-modo" value="libre" checked> <span>Libre</span></label>
-          <label><input type="radio" name="l-modo" value="dibujar"> <span>Práctica: dibuja un nombre</span></label>
-          <label><input type="radio" name="l-modo" value="nombrar"> <span>Práctica: nombra un dibujo</span></label>
-        </div>
-      </fieldset>
-      <div id="l-reto-dibujar" class="reto" hidden>
-        <label for="l-objetivo">Nombre que vas a dibujar</label>
-        <input id="l-objetivo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbelo o pide uno">
-        <div class="acciones">
-          <button type="button" id="l-pedir-nombre" class="btn">Dame un nombre</button>
-          <button type="button" id="l-comprobar-dibujo" class="btn">Comprobar mi dibujo</button>
-          <button type="button" id="l-revelar-dibujo" class="btn">Mostrar la respuesta</button>
-        </div>
+    <section class="entrada lz" aria-labelledby="l-titulo">
+      <h2 id="l-titulo" class="sr-only">Dibujar una molécula</h2>
+
+      <div class="lz-modos" role="group" aria-label="¿Qué quieres hacer?">
+        <button type="button" class="lz-modo" data-modo="libre" aria-pressed="true">Libre</button>
+        <button type="button" class="lz-modo" data-modo="dibujar" aria-pressed="false">Dibuja el nombre</button>
+        <button type="button" class="lz-modo" data-modo="nombrar" aria-pressed="false">Nombra el dibujo</button>
       </div>
-      <div id="l-reto-nombrar" class="reto" hidden>
-        <label for="l-respuesta">¿Cómo se llama lo que está en el lienzo?</label>
-        <input id="l-respuesta" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu nombre">
-        <div class="acciones">
-          <button type="button" id="l-pedir-dibujo" class="btn">Dame un dibujo</button>
-          <button type="button" id="l-comprobar-nombre" class="btn">Comprobar mi nombre</button>
-          <button type="button" id="l-revelar-nombre" class="btn">Mostrar la respuesta</button>
-        </div>
+
+      <div id="l-reto-dibujar" class="lz-reto" hidden>
+        <label for="l-objetivo">Dibuja</label>
+        <input id="l-objetivo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="escribe un nombre">
       </div>
-      <fieldset class="opciones">
-        <legend>Herramienta</legend>
-        <div>
-          <label><input type="radio" name="l-herramienta" value="dibujar" checked> <span>Dibujar</span></label>
-          <label><input type="radio" name="l-herramienta" value="cambiar"> <span>Cambiar átomo</span></label>
-          <label><input type="radio" name="l-herramienta" value="unir"> <span>Unir</span></label>
-          <label><input type="radio" name="l-herramienta" value="borrar"> <span>Borrar</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="opciones">
-        <legend>Elemento</legend>
-        <div>
-          <label><input type="radio" name="l-elemento" value="C" checked> <span>C</span></label>
-          <label><input type="radio" name="l-elemento" value="O"> <span>O</span></label>
-          <label><input type="radio" name="l-elemento" value="N"> <span>N</span></label>
-          <label><input type="radio" name="l-elemento" value="F"> <span>F</span></label>
-          <label><input type="radio" name="l-elemento" value="Cl"> <span>Cl</span></label>
-          <label><input type="radio" name="l-elemento" value="Br"> <span>Br</span></label>
-          <label><input type="radio" name="l-elemento" value="I"> <span>I</span></label>
-          <label><input type="radio" name="l-elemento" value="Ph"> <span>Benceno</span></label>
-        </div>
-      </fieldset>
-      <div class="acciones">
-        <button type="button" id="l-deshacer" class="btn">Deshacer</button>
-        <button type="button" id="l-rehacer" class="btn">Rehacer</button>
-        <button type="button" id="l-ordenar" class="btn">Ordenar</button>
-        <button type="button" id="l-limpiar" class="btn">Vaciar</button>
+      <div id="l-reto-nombrar" class="lz-reto" hidden>
+        <label for="l-respuesta">¿Cómo se llama?</label>
+        <input id="l-respuesta" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="escribe el nombre">
       </div>
-      <div class="reto">
-        <label for="l-semi-in">O escribe una fórmula semidesarrollada</label>
-        <input id="l-semi-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="p. ej. CH3-CH(CH3)-CH2-OH  ·  CH3COOCH3  ·  CH3-C≡C-CH3">
-        <div class="acciones"><button type="button" id="l-semi-dibujar" class="btn">Dibujar esta fórmula</button></div>
+
+      <div class="lz-caja">
+        <div class="lz-barra" role="toolbar" aria-label="Herramientas">
+          <button type="button" class="lz-tool" data-tool="enlaces" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polyline points="3,16 9,8 15,16 21,8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Enlaces</span></button>
+          <button type="button" class="lz-tool" data-tool="benceno" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polygon points="12,2.5 20.2,7.2 20.2,16.8 12,21.5 3.8,16.8 3.8,7.2" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="12,7 16.3,9.5 16.3,14.5 12,17 7.7,14.5 7.7,9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Benceno</span></button>
+          <button type="button" class="lz-tool" data-tool="borrar" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Borrar</span></button>
+          <span class="lz-espacio"></span>
+          <button type="button" id="l-deshacer" class="lz-tool" aria-label="Deshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lz-texto">Deshacer</span></button>
+          <button type="button" id="l-rehacer" class="lz-tool" aria-label="Rehacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lz-texto">Rehacer</span></button>
+          <button type="button" id="l-ayuda" class="lz-tool" aria-expanded="false" aria-controls="l-ayuda-panel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.6 2.6 0 115 .6c0 1.7-2.5 2-2.5 3.6M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lz-texto">Ayuda</span></button>
+        </div>
+        <p id="l-linea" class="lz-linea"></p>
+        <div id="l-ayuda-panel" class="lz-ayuda" hidden>
+          <ul>
+            <li><b>Dibujar un enlace:</b> pulsa un punto y arrastra hasta un punto vecino. Cada punta o esquina es un carbono y los hidrógenos se completan solos.</li>
+            <li><b>Doble o triple:</b> toca el enlace otra vez (o arrastra de nuevo sobre él).</li>
+            <li><b>Otro elemento:</b> toca el átomo y elige O, N, F, Cl, Br o I.</li>
+            <li><b>Benceno:</b> toca un punto para poner un anillo, o un átomo para unirle un fenilo.</li>
+            <li><b>Borrar:</b> activa «Borrar» y toca un átomo o un enlace.</li>
+            <li><b>Unir piezas:</b> arrastra de un átomo a otro.</li>
+          </ul>
+          <p>Todavía no se distingue cis/trans (E/Z) ni R/S. Sin ratón, escribe la fórmula abajo.</p>
+        </div>
+        <div id="l-svg" class="lz-lienzo"></div>
+        <div id="l-menu" class="lz-menu" role="menu" aria-label="Elegir elemento" hidden></div>
       </div>
-      <p id="l-aviso" class="l-aviso" role="alert"></p>
-      <div id="l-svg" class="svg lienzo"></div>
+      <p id="l-aviso" class="lz-aviso" role="alert"></p>
+
+      <div class="lz-acciones">
+        <div id="l-acc-dibujar" hidden>
+          <button type="button" id="l-comprobar-dibujo" class="btn principal">Comprobar respuesta</button>
+          <button type="button" id="l-pista" class="btn">Pista</button>
+          <button type="button" id="l-revelar-dibujo" class="btn">Ver la respuesta</button>
+          <button type="button" id="l-pedir-nombre" class="btn">Otro ejercicio</button>
+        </div>
+        <div id="l-acc-nombrar" hidden>
+          <button type="button" id="l-comprobar-nombre" class="btn principal">Comprobar respuesta</button>
+          <button type="button" id="l-revelar-nombre" class="btn">Ver la respuesta</button>
+          <button type="button" id="l-pedir-dibujo" class="btn">Otro dibujo</button>
+        </div>
+        <button type="button" id="l-limpiar" class="lz-enlace">Borrar todo</button>
+      </div>
+
       <div id="l-veredicto" class="veredicto" role="status" aria-live="polite"></div>
-      <p id="l-sugerir-ordenar" class="ayuda" hidden>Un triple enlace (o dos dobles seguidos) se dibuja en línea recta: pulsa «Ordenar».</p>
-      <p class="ayuda">Todavía no se distingue cis/trans (E/Z) ni R/S: el ángulo en que se ve un doble enlace no cambia el nombre.</p>
+
+      <details class="lz-formula">
+        <summary>Escribir una fórmula en vez de dibujar</summary>
+        <label for="l-semi-in" class="sr-only">Fórmula semidesarrollada</label>
+        <input id="l-semi-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="p. ej. CH3-CH(CH3)-CH2-OH  ·  CH3COOCH3  ·  CH3-C≡C-CH3">
+        <button type="button" id="l-semi-dibujar" class="btn">Dibujar esta fórmula</button>
+      </details>
     </section>
 
     <div id="l-estado" class="estado" role="status" aria-live="polite"></div>
