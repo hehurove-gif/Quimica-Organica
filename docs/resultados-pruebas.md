@@ -81,11 +81,18 @@ Las secciones siguientes son de la v0.3.
 No hay RDKit ni OPSIN en el entorno. La tabla de oro la escribí yo; el verificador en Python solo comprueba la fórmula a partir del SMILES, **no los nombres**. La corrección de los nombres de la tabla necesita revisión docente.
 
 
-## Lienzo (fases 2–6, rama esqueletico)
+## Lienzo (fases 2–6, en main)
 
-- `npm test`: 540/540; `npm run typecheck` limpio.
+- `npm test`: 543/543; `npm run typecheck` limpio.
 - Aceptación F2: los compuestos de la tabla de oro se redibujan solo con operaciones del lienzo y conservan la clave canónica.
 - Aceptación F5: `parseSemi` lee lo que escribe `semidesarrollada()` (con y sin compresión) para toda la tabla de oro y para 500+ moléculas aleatorias.
 - Aceptación F6: los aromáticos de `oro-aromaticos.json` van al lienzo y vuelven con el mismo nombre.
 - Humo en navegador (`tools/smoke-lienzo.mjs`, ratón a 1000 px y toque a 360 px): 2-propanol, ácido 2-metilpropanoico, 3-hexino y etanoato de metilo dibujados a mano, sin errores de consola ni desborde horizontal. Pendiente: probar en un teléfono real.
 - Revisión por un agente independiente: 0 nombres incorrectos; corregidos átomos encimados, fugas en práctica y un hueco en el lector.
+
+### Rediseño al estilo OrgoDraw (2-dic-2026, main `fe7a723`)
+
+- Motivo: el primer diseño «funcionaba pero era muy confuso». Se simplificó solo la interfaz: cuadrícula triangular, arrastrar de punto a punto, tocar enlace = simple/doble/triple, tocar átomo = menú de elementos, 3 herramientas (Enlaces, Benceno, Borrar) + Deshacer/Rehacer/Ayuda. Se quitaron Ordenar y Unir de la interfaz.
+- Núcleo nuevo con pruebas: `snapPoint`, `neighborToward`, `dragBond`, `pistaDibujo`.
+- `tools/smoke-lienzo.mjs` reescrito: arrastres reales con ratón y con eventos táctiles (CDP) a 360 px; menú de elementos, valencia, borrar/deshacer, benceno, fórmula, nombre→lienzo y los dos modos de práctica. Los cuatro humos (lienzo, ui, esquelética, reacciones) sin errores.
+- Pendiente: probar en un teléfono real y recoger la opinión del usuario sobre si ya es intuitivo.
