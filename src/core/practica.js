@@ -86,3 +86,40 @@ export function verificarNombreDelDibujo(s, text) {
     true,
   );
 }
+
+const EL = /** @type {Record<string, [string, string]>} */ ({
+  O: ['oxígeno', 'oxígenos'], N: ['nitrógeno', 'nitrógenos'], F: ['flúor', 'flúores'],
+  Cl: ['cloro', 'cloros'], Br: ['bromo', 'bromos'], I: ['yodo', 'yodos'],
+});
+
+/**
+ * Pista para «dibuja este nombre»: dice qué diferencia hay en cantidades (carbonos, otros átomos,
+ * enlaces dobles y triples), sin decir la estructura ni dónde va cada cosa.
+ * @param {import('./sketch.js').Sketch} s @param {string} target
+ * @returns {string}
+ */
+export function pistaDibujo(s, target) {
+  const t = leerObjetivo(target);
+  if (!t.ok) return t.reason;
+  const want = /** @type {import('./molecule.js').Molecule} */ (t.analysis.molecule);
+  const have = s.mol;
+  if (!have.atoms.length) return 'Empieza por la cadena más larga: el nombre dice cuántos carbonos tiene.';
+  if (have.components().length > 1) return 'Tu dibujo tiene piezas sueltas: únelas arrastrando de un átomo a otro.';
+  /** @type {string[]} */
+  const faltas = [];
+  /** @param {number} diff @param {string} uno @param {string} varios */
+  const dif = (diff, uno, varios) => {
+    if (diff > 0) faltas.push(`te ${diff === 1 ? 'falta' : 'faltan'} ${diff} ${diff === 1 ? uno : varios}`);
+    if (diff < 0) faltas.push(`te ${-diff === 1 ? 'sobra' : 'sobran'} ${-diff} ${-diff === 1 ? uno : varios}`);
+  };
+  const count = (/** @type {import('./molecule.js').Molecule} */ m, /** @type {string} */ el) => m.atoms.filter((a) => a.el === el).length;
+  dif(count(want, 'C') - count(have, 'C'), 'carbono', 'carbonos');
+  for (const [el, [uno, varios]] of Object.entries(EL)) dif(count(want, el) - count(have, el), uno, varios);
+  const orden = (/** @type {import('./molecule.js').Molecule} */ m, /** @type {number} */ o) => m.bonds.filter((b) => b.order === o).length;
+  dif(orden(want, 2) - orden(have, 2), 'enlace doble', 'enlaces dobles');
+  dif(orden(want, 3) - orden(have, 3), 'enlace triple', 'enlaces triples');
+  if (faltas.length) return `${faltas.join('; ')}.`.replace(/^t/, 'T');
+  const key = want.canonicalKey();
+  if (key !== null && have.canonicalKey() === key) return '¡Ya coincide! Pulsa «Comprobar respuesta».';
+  return 'Tienes los átomos y los enlaces correctos, pero unidos de otra forma: revisa cuál es la cadena más larga y dónde va cada rama o grupo.';
+}

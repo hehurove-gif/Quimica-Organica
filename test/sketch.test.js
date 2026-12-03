@@ -229,3 +229,46 @@ test('no se encima nada: el cuarto fenilo en un mismo carbono se rechaza', () =>
   const dos = carbonos(2);
   assert.equal(S.addBonded(dos, 1, 'C', 1, dos.pos.get(0)).ok, false);
 });
+
+test('cuadrícula: snap, vecinos y arrastres', () => {
+  const dx = S.DX;
+  assert.deepEqual(S.snapPoint({ x: 3, y: -2 }), { x: 0, y: 0 });
+  const q = S.snapPoint({ x: dx + 4, y: 30 });
+  assert.ok(Math.abs(q.x - dx) < 1e-9 && Math.abs(q.y - S.BOND / 2) < 1e-9);
+  for (const dir of [{ x: 100, y: 0 }, { x: 0, y: 100 }, { x: -50, y: -80 }, { x: 70, y: -20 }]) {
+    const n = S.neighborToward({ x: 0, y: 0 }, dir);
+    assert.ok(Math.abs(Math.hypot(n.x, n.y) - S.BOND) < 1e-9);
+    const sn = S.snapPoint(n);
+    assert.ok(Math.hypot(sn.x - n.x, sn.y - n.y) < 1e-6, 'el vecino cae sobre la malla');
+  }
+  // punto → punto → átomo: cadena dibujada solo arrastrando
+  let s = ok(S.dragBond(S.emptySketch(), { point: { x: 0, y: 0 } }, { point: S.neighborToward({ x: 0, y: 0 }, { x: 50, y: 20 }) })).state;
+  assert.equal(s.mol.atoms.length, 2);
+  s = ok(S.dragBond(s, { atom: 1 }, { point: S.neighborToward(s.pos.get(1), { x: 90, y: -40 }) })).state;
+  assert.equal(S.evaluate(s).nombre, 'propano');
+  // arrastrar sobre un enlace existente sube su orden; unir dos átomos de un mismo anillo se rechaza
+  s = ok(S.dragBond(s, { atom: 0 }, { atom: 1 })).state;
+  assert.equal(S.bondOrder(s.mol, 0, 1), 2);
+  assert.match(S.dragBond(s, { atom: 0 }, { atom: 2 }).reason, /anillo/);
+  assert.equal(S.dragBond(s, { atom: 0 }, { atom: 0 }).ok, false);
+  // un triple dibujado en línea recta no necesita «Ordenar»
+  let t = ok(S.dragBond(S.emptySketch(), { point: { x: 0, y: 0 } }, { point: { x: DXs(), y: S.BOND / 2 } })).state;
+  t = ok(S.dragBond(t, { atom: 1 }, { point: { x: 2 * DXs(), y: S.BOND } })).state;
+  t = ok(S.dragBond(t, { atom: 1 }, { point: { x: 3 * DXs(), y: S.BOND / 2 } })).state;
+  assert.ok(t.mol.atoms.length === 4);
+});
+const DXs = () => S.DX;
+
+test('lo que se carga (nombre, fórmula, benceno) queda sobre la cuadrícula', () => {
+  for (const n of ['2-metilbutano', 'ácido 2-metilpropanoico', 'tolueno', 'etanoato de metilo']) {
+    const r = ok(S.fromAnalysis(analyze(n)));
+    const p0 = r.state.pos.get(0);
+    const sn = S.snapPoint(p0);
+    assert.ok(Math.hypot(sn.x - p0.x, sn.y - p0.y) < 1e-6, n);
+  }
+  const anillo = ok(S.addRing(S.emptySketch(), { x: 0, y: 0 })).state;
+  for (const p of anillo.pos.values()) {
+    const sn = S.snapPoint(p);
+    assert.ok(Math.hypot(sn.x - p.x, sn.y - p.y) < 1e-6, 'vértice del anillo sobre la malla');
+  }
+});

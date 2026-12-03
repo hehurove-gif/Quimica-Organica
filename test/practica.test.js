@@ -65,3 +65,16 @@ test('modo práctica no revela la fórmula del dibujo ni repite ejercicio por no
   assert.doesNotMatch(v.message, /C₅H₁₂/);
   for (let i = 0; i < 20; i++) assert.notEqual(otroEjercicio('metoxietano', () => i / 20), 'etil metil éter');
 });
+
+test('pista: dice qué cantidad falla sin revelar la estructura', async () => {
+  const { pistaDibujo } = await import('../src/core/practica.js');
+  assert.match(pistaDibujo(emptySketch(), '2-metilbutano'), /cadena más larga/);
+  assert.match(pistaDibujo(dibujo('propano'), '2-metilbutano'), /faltan 2 carbonos/);
+  assert.match(pistaDibujo(dibujo('2-metilbutano'), 'propano'), /sobran 2 carbonos/);
+  assert.match(pistaDibujo(dibujo('propano'), '1-propanol'), /falta 1 oxígeno/);
+  assert.match(pistaDibujo(dibujo('propano'), 'propeno'), /falta 1 enlace doble/);
+  assert.match(pistaDibujo(dibujo('1-propanol'), '2-propanol'), /unidos de otra forma/);
+  assert.match(pistaDibujo(dibujo('2-propanol'), 'propan-2-ol'), /Ya coincide/);
+  assert.match(pistaDibujo(removeBond(dibujo('propano'), 0, 1).state, 'propano'), /piezas sueltas/);
+  for (const n of ['2-metilbutano', 'etanol']) assert.doesNotMatch(pistaDibujo(dibujo('propano'), n), /metil|butano|etanol/);
+});
